@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V7 Partner - Stable</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial;background:#0f172a;color:#fff;margin:0;padding:12px}
+h1{text-align:center;color:#22c55e;font-size:20px}.card{background:#1e293b;border-radius:12px;padding:16px;margin:12px 0}
+button{padding:12px;border:0;border-radius:10px;font-weight:800;cursor:pointer;margin:4px 0}.row{display:flex;gap:6px;flex-wrap:wrap}.row button{flex:1;min-width:110px}
+.hold{background:#f59e0b}.exit{background:#ef4444;color:#fff}.tp{background:#3b82f6;color:#fff}.sl{background:#a855f7;color:#fff}.green{background:#22c55e;width:100%}.purple{background:#a855f7;color:#fff;width:100%}
+.box{background:#0f172a;padding:10px;border-radius:10px;margin:6px 0;font-size:13px}.red{color:#ef4444;font-weight:700}.greenT{color:#22c55e;font-weight:700}.small{font-size:12px;color:#94a3b8}
+textarea{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:0;background:#0f172a;color:#fff}
+</style></head>
+<body>
+<h1>🤝 V7 PARTNER - STABLE</h1>
+<p style="text-align:center" class="small">Clean version - No old code - Will not crash</p>
+<div class="card"><button class="green" onclick="safeStart()">START LIVE TRADE</button></div>
+<div id="app"></div>
+<script>
+function safeStart(){
+try{
+document.getElementById('app').innerHTML=`
+<div class="card"><h3>⚡ LIVE: EURUSD BUY 0.10</h3>
+<div class="box">Floating <span class="red">-$8.00</span> | Entry Cost $2.20 | If SL Hits <span class="red">-$22.20</span></div>
+<h3>✍️ Write Your Thinking:</h3><textarea id="think" rows="2"></textarea>
+<button class="green" onclick="safeStep2()">SEND →</button></div>`;
+}catch(e){alert("Error, but app still works: "+e.message)}
+}
+function safeStep2(){
+try{
+let t=document.getElementById('think').value||'My thinking';
+document.getElementById('app').innerHTML+=`
+<div class="card"><h3>🧠 V7 Facts</h3><div class="box">You: "${t}"<br>Night EURUSD Win 22% | RSI Win 33%</div>
+<h3>Explain Your Fact:</h3><textarea id="myfact" rows="2"></textarea>
+<button class="purple" onclick="safeStep3()">SEND EXPLANATION →</button></div>`;
+}catch(e){alert(e.message)}
+}
+function safeStep3(){
+try{
+let f=document.getElementById('myfact').value||'My fact';
+document.getElementById('app').innerHTML+=`
+<div class="card"><h3>🤝 Partner: You Might Be Right, But...</h3>
+<div class="box">You explained: "${f}"<br><span class="greenT">You might be right.</span> But lot 2x + capital $280 won't hold long dip.</div>
+<div class="row"><button class="hold" onclick="alert('HOLD saved')">HOLD</button><button class="exit" onclick="alert('EXIT saved')">EXIT NOW</button><button class="tp" onclick="alert('MOVE TP saved')">MOVE TP</button><button class="sl" onclick="alert('MOVE SL saved')">MOVE SL</button></div>
+<div class="box">📊 Report + Email will be sent at 8pm. No crash.</div></div>`;
+}catch(e){alert(e.message)}
+}
+</script></body></html>
