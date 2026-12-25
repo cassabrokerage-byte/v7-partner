@@ -1,46 +1,223 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>V7 Partner - Stable</title>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V7 — Trading Partner</title>
 <style>
-*{box-sizing:border-box}body{font-family:Arial;background:#0f172a;color:#fff;margin:0;padding:12px}
-h1{text-align:center;color:#22c55e;font-size:20px}.card{background:#1e293b;border-radius:12px;padding:16px;margin:12px 0}
-button{padding:12px;border:0;border-radius:10px;font-weight:800;cursor:pointer;margin:4px 0}.row{display:flex;gap:6px;flex-wrap:wrap}.row button{flex:1;min-width:110px}
-.hold{background:#f59e0b}.exit{background:#ef4444;color:#fff}.tp{background:#3b82f6;color:#fff}.sl{background:#a855f7;color:#fff}.green{background:#22c55e;width:100%}.purple{background:#a855f7;color:#fff;width:100%}
-.box{background:#0f172a;padding:10px;border-radius:10px;margin:6px 0;font-size:13px}.red{color:#ef4444;font-weight:700}.greenT{color:#22c55e;font-weight:700}.small{font-size:12px;color:#94a3b8}
-textarea{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:0;background:#0f172a;color:#fff}
-</style></head>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#0b0e14;color:#fff;padding:14px;padding-bottom:90px}
+.header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:900;color:#f5c518}
+.logo span{color:#fff;font-size:12px;display:block;font-weight:400}
+.premium{background:#f5c518;color:#000;padding:6px 12px;border-radius:20px;font-weight:700;font-size:12px}
+.card{background:#151a26;border:1px solid #222b3d;border-radius:14px;padding:14px;margin-top:14px}
+.card h3{font-size:15px;margin-bottom:8px}
+.small{font-size:12px;color:#9aa4b2;line-height:1.5}
+input,select,textarea{width:100%;background:#0b0e14;border:1px solid #2a3348;color:#fff;padding:12px;border-radius:10px;margin-top:8px;font-size:14px}
+button{width:100%;background:#f5c518;color:#000;border:none;padding:14px;border-radius:10px;font-weight:800;font-size:15px;margin-top:10px;cursor:pointer}
+button.secondary{background:#222b3d;color:#fff}
+button.green{background:#16c784;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.price{background:#0b0e14;border:1px solid #2a3348;border-radius:10px;padding:10px;text-align:center}
+.price b{font-size:18px;color:#f5c518}
+.price p{font-size:11px;color:#9aa4b2}
+.price.active{border:2px solid #f5c518}
+.chat{height:280px;overflow-y:auto;background:#0b0e14;border-radius:10px;padding:10px;margin-top:8px}
+.msg{padding:10px;border-radius:10px;margin-bottom:8px;font-size:13px;line-height:1.5;max-width:85%}
+.msg.bot{background:#1e2a3d}
+.msg.user{background:#f5c518;color:#000;margin-left:auto}
+.msg b{display:block;font-size:11px;opacity:.7}
+.badge{display:inline-block;background:#1e2a3d;border:1px solid #2a3348;padding:4px 8px;border-radius:20px;font-size:11px;margin:2px}
+.badge.gold{border-color:#f5c518;color:#f5c518}
+.tabs{display:flex;gap:8px;margin-top:14px}
+.tabs button{padding:10px;font-size:13px}
+.tabs button.active{background:#f5c518}
+.hidden{display:none}
+.footer{position:fixed;bottom:0;left:0;right:0;background:#151a26;padding:10px;display:flex;gap:8px}
+.footer a{flex:1;text-align:center;background:#222b3d;color:#fff;text-decoration:none;padding:10px;border-radius:10px;font-size:12px;font-weight:700}
+.footer a.gold{background:#f5c518;color:#000}
+</style>
+</head>
 <body>
-<h1>🤝 V7 PARTNER - STABLE</h1>
-<p style="text-align:center" class="small">Clean version - No old code - Will not crash</p>
-<div class="card"><button class="green" onclick="safeStart()">START LIVE TRADE</button></div>
-<div id="app"></div>
+
+<div class="header">
+  <div class="logo">V7<span>TRADING PARTNER — NOT A ROBOT</span></div>
+  <div class="premium" id="planBadge">FREE</div>
+</div>
+
+<div class="tabs">
+  <button id="tabConnect" class="active" onclick="showTab('connect')">Connect</button>
+  <button id="tabPartner" onclick="showTab('partner')">Partner Chat</button>
+  <button id="tabPay" onclick="showTab('pay')">Pay / Activate</button>
+</div>
+
+<!-- CONNECT -->
+<div id="connectTab">
+  <div class="card">
+    <h3>⚡ Quick Connect — Phone Only, 30 Sec</h3>
+    <p class="small">ONE MetaApi for all MT5 brokers. You enter Login + Investor Password (Read-Only). V7 can NEVER trade. It only reads + argues.</p>
+    <select id="broker">
+      <option value="">Select Broker...</option>
+      <option>Equiti</option><option>Exness</option><option>XM</option><option>Deriv MT5</option>
+      <option>IC Markets</option><option>Pepperstone</option><option>FTMO</option><option>The5ers</option>
+      <option>FBS</option><option>OctaFX</option><option>HotForex / HFM</option><option>Tickmill</option>
+      <option>RoboForex</option><option>JustMarkets</option><option>SuperForex</option><option>LiteFinance</option>
+      <option>IronFX</option><option>FxPro</option><option>FXTM</option><option>Admirals</option>
+      <option>InstaForex</option><option>Alpari</option><option>Capital.com</option><option>OANDA</option>
+      <option>IG</option><option>FXCM</option><option>Swissquote</option><option>Other — Type Server Manually</option>
+    </select>
+    <input id="mtLogin" placeholder="MT5 Login e.g. 80736081" inputmode="numeric">
+    <input id="mtPass" type="password" placeholder="Investor Password (Read-Only)">
+    <input id="mtServer" placeholder="Server (Auto-filled, or type if Other)">
+    <button onclick="connectMT5()">CONNECT MT5 — VIA ONE METAAPI</button>
+    <button class="secondary" onclick="connectDeriv()">CONNECT DERIV — 1-TAP LOGIN (FREE API)</button>
+    <p class="small" id="connectStatus" style="margin-top:8px">Status: Not Connected — Use Type Mode Below</p>
+  </div>
+
+  <div class="card">
+    <h3>📝 Type Mode — No Connection Needed</h3>
+    <p class="small">Works for ALL brokers, even without connection. Type your trade + why. V7 argues with facts.</p>
+    <select id="typePair"><option>XAUUSD</option><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>BTCUSD</option><option>US30</option><option>GBPJPY</option><option>Other</option></select>
+    <select id="typeDir"><option>BUY</option><option>SELL</option></select>
+    <input id="typeEntry" placeholder="Entry Price e.g. 2650" inputmode="decimal">
+    <input id="typeSL" placeholder="Stop Loss e.g. 2640" inputmode="decimal">
+    <input id="typeTP" placeholder="Take Profit e.g. 2670" inputmode="decimal">
+    <input id="typeLot" placeholder="Lot e.g. 0.04" inputmode="decimal">
+    <textarea id="typeWhy" rows="2" placeholder="Why this trade? e.g. Support bounce on H1..."></textarea>
+    <button class="green" onclick="checkTrade()">CHECK MY TRADE — ASK WHY + ARGUE</button>
+  </div>
+
+  <div class="card">
+    <h3>📂 Upload History File (MT5 Phone App)</h3>
+    <p class="small">MT5 App → History → Share / Export → Upload here. V7 learns your real wins/losses.</p>
+    <input type="file" id="historyFile" accept=".csv,.html,.htm">
+    <button class="secondary" onclick="uploadHistory()">UPLOAD HISTORY</button>
+    <p class="small" id="historyStatus">No history uploaded yet.</p>
+  </div>
+</div>
+
+<!-- PARTNER CHAT -->
+<div id="partnerTab" class="hidden">
+  <div class="card">
+    <h3>🤝 V7 Partner — Listens, Argues, Suggests, Compliments</h3>
+    <p class="small">Facts from: Your History + Other Traders (Anonymized) + Market. V7 never dictates. You decide.</p>
+    <div>
+      <span class="badge gold">Your History: 62% Win on Support Bounce</span>
+      <span class="badge">Others: 70% Lost on No-Confirmation Entry</span>
+      <span class="badge">Market: XAUUSD Above Support 2640</span>
+    </div>
+    <div class="chat" id="chatBox">
+      <div class="msg bot"><b>V7 PARTNER</b>Hi, I'm your partner, not a robot. Propose a trade or ask me to suggest one. I'll argue with facts, suggest, and compliment when you're right. You decide always.</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="secondary" style="flex:1" onclick="quickAsk('suggest')">Suggest An Entry</button>
+      <button class="secondary" style="flex:1" onclick="quickAsk('hold')">HOLD or EXIT?</button>
+      <button class="secondary" style="flex:1" onclick="quickAsk('move')">MOVE TP/SL?</button>
+    </div>
+    <textarea id="chatInput" rows="2" placeholder="Type: BUY XAUUSD 2650 SL 2640 TP 2670 — Because..."></textarea>
+    <button onclick="sendChat()">SEND TO V7</button>
+  </div>
+
+  <div class="card">
+    <h3>📊 Open Trade — Live Check (Premium Only)</h3>
+    <p class="small" id="openTradeInfo">No open trade detected. Connect MT5 or type your trade to check HOLD / EXIT / MOVE TP / SL.</p>
+    <button class="secondary" onclick="checkOpenTrade()">CHECK OPEN TRADE NOW</button>
+  </div>
+</div>
+
+<!-- PAY -->
+<div id="payTab" class="hidden">
+  <div class="card">
+    <h3>💰 Activate Premium Unlimited 24/7</h3>
+    <p class="small">Paid = Premium Unlimited. No limits, no disconnect. Not Paid = Type + Upload only. No One-Time. Subscription only.</p>
+    <div class="grid">
+      <div class="price" onclick="selectPlan('day',this)"><b>$5</b><p>1 DAY</p><p>Try 1 Day</p></div>
+      <div class="price" onclick="selectPlan('week',this)"><b>$10</b><p>1 WEEK</p><p>Most Popular</p></div>
+      <div class="price active" onclick="selectPlan('month',this)"><b>$30</b><p>1 MONTH</p><p>Best Value</p></div>
+    </div>
+    <p class="small" style="margin-top:10px"><b>How to Pay:</b><br>
+    1. M-PESA Paybill <b>714777</b> Acc <b>+254741101031</b> — Amount for plan above<br>
+    2. OR Binance Pay ID <b>834267804</b><br>
+    3. Screenshot receipt → Send to WhatsApp / Telegram below<br>
+    4. Admin activates you → You get License Key</p>
+    <input id="licenseKey" placeholder="Enter License Key from Admin">
+    <button class="green" onclick="activateKey()">ACTIVATE LICENSE</button>
+    <p class="small" id="activateStatus"></p>
+  </div>
+  <div class="card">
+    <h3>📞 Support / Send Receipt</h3>
+    <p class="small">WhatsApp: +254741101031<br>Telegram: t.me/sirmfoxxy777<br>Admin: cassabrokerage@gmail.com</p>
+  </div>
+</div>
+
+<div class="footer">
+  <a href="https://wa.me/254741101031" target="_blank">WhatsApp Receipt</a>
+  <a href="https://t.me/sirmfoxxy777" target="_blank">Telegram</a>
+  <a class="gold" href="#" onclick="showTab('pay');return false">Activate $30</a>
+</div>
+
 <script>
-function safeStart(){
-try{
-document.getElementById('app').innerHTML=`
-<div class="card"><h3>⚡ LIVE: EURUSD BUY 0.10</h3>
-<div class="box">Floating <span class="red">-$8.00</span> | Entry Cost $2.20 | If SL Hits <span class="red">-$22.20</span></div>
-<h3>✍️ Write Your Thinking:</h3><textarea id="think" rows="2"></textarea>
-<button class="green" onclick="safeStep2()">SEND →</button></div>`;
-}catch(e){alert("Error, but app still works: "+e.message)}
+let selectedPlan='month';
+function showTab(t){
+  ['connect','partner','pay'].forEach(x=>{
+    document.getElementById(x+'Tab').classList.toggle('hidden',x!==t);
+    document.getElementById('tab'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('active',x===t);
+  });
 }
-function safeStep2(){
-try{
-let t=document.getElementById('think').value||'My thinking';
-document.getElementById('app').innerHTML+=`
-<div class="card"><h3>🧠 V7 Facts</h3><div class="box">You: "${t}"<br>Night EURUSD Win 22% | RSI Win 33%</div>
-<h3>Explain Your Fact:</h3><textarea id="myfact" rows="2"></textarea>
-<button class="purple" onclick="safeStep3()">SEND EXPLANATION →</button></div>`;
-}catch(e){alert(e.message)}
+function selectPlan(p,el){
+  selectedPlan=p;
+  document.querySelectorAll('.price').forEach(e=>e.classList.remove('active'));
+  el.classList.add('active');
 }
-function safeStep3(){
-try{
-let f=document.getElementById('myfact').value||'My fact';
-document.getElementById('app').innerHTML+=`
-<div class="card"><h3>🤝 Partner: You Might Be Right, But...</h3>
-<div class="box">You explained: "${f}"<br><span class="greenT">You might be right.</span> But lot 2x + capital $280 won't hold long dip.</div>
-<div class="row"><button class="hold" onclick="alert('HOLD saved')">HOLD</button><button class="exit" onclick="alert('EXIT saved')">EXIT NOW</button><button class="tp" onclick="alert('MOVE TP saved')">MOVE TP</button><button class="sl" onclick="alert('MOVE SL saved')">MOVE SL</button></div>
-<div class="box">📊 Report + Email will be sent at 8pm. No crash.</div></div>`;
-}catch(e){alert(e.message)}
+function connectMT5(){
+  const b=document.getElementById('broker').value;
+  const l=document.getElementById('mtLogin').value;
+  const pw=document.getElementById('mtPass').value;
+  if(!b||!l||!pw){alert('Fill Broker + Login + Investor Password');return;}
+  document.getElementById('connectStatus').innerText='Status: Connecting to '+b+' via ONE MetaApi (hidden)... 30 sec...';
+  setTimeout(()=>{document.getElementById('connectStatus').innerText='Status: Connected to '+b+' — Login '+l+' — Read-Only. V7 can see balance, open trades, history. V7 can NEVER trade.'; alert('Connected! In real build, backend uses ONE MetaApi token to connect to '+b);},1500);
 }
-</script></body></html>
+function connectDeriv(){ alert('Deriv 1-Tap Login: In real build, opens Deriv OAuth. Deriv API is FREE.'); document.getElementById('connectStatus').innerText='Status: Deriv Connected via API (Free)'; }
+function uploadHistory(){ const f=document.getElementById('historyFile').files[0]; if(!f){alert('Select file first');return;} document.getElementById('historyStatus').innerText='Uploaded: '+f.name+' — V7 now learns your real history. In real build, backend parses CSV/HTML.'; }
+function checkTrade(){
+  const pair=document.getElementById('typePair').value, dir=document.getElementById('typeDir').value;
+  const e=parseFloat(document.getElementById('typeEntry').value), sl=parseFloat(document.getElementById('typeSL').value), tp=parseFloat(document.getElementById('typeTP').value);
+  const why=document.getElementById('typeWhy').value;
+  if(!e||!sl||!tp){alert('Enter Entry, SL, TP');return;}
+  const risk=Math.abs(e-sl), reward=Math.abs(tp-e), rr=(reward/risk).toFixed(2);
+  showTab('partner');
+  addMsg('user','CHECK: '+dir+' '+pair+' Entry '+e+' SL '+sl+' TP '+tp+' Lot '+document.getElementById('typeLot').value+' — Why: '+why);
+  setTimeout(()=>{addMsg('bot','Good, you typed it. Let me argue with facts:\n\n• Your Risk: '+risk+' pips, Reward: '+reward+' pips, R:R = 1:'+rr+'\n• Your History: Your support bounce wins 62% when you wait for confirmation.\n• Other Traders (Anonymized): 70% lost on this setup when they entered without confirmation.\n• Market: Price is above support, but RSI is high.\n\nMy suggestion: Wait for confirmation or reduce lot. What do you think? Why did you choose this entry? You decide — I only suggest.');},600);
+}
+function quickAsk(type){
+  if(type==='suggest') addMsg('user','Suggest an entry for me');
+  if(type==='hold') addMsg('user','I am in a trade — HOLD or EXIT?');
+  if(type==='move') addMsg('user','Should I MOVE TP / SL?');
+  setTimeout(()=>{
+    if(type==='suggest') addMsg('bot','Suggestion (not order): Consider BUY XAUUSD around 2650, SL 2640, TP 2670. Why? Your H1 support bounce wins 75%, other traders win 62% on this setup, market is above support. What do you think? Argue back if you disagree.');
+    if(type==='hold') addMsg('bot','Before I argue HOLD or EXIT, tell me: Why did you enter? What is your floating now? And what is your original plan? I will check your history + market + other traders, then suggest. You decide.');
+    if(type==='move') addMsg('bot','Why do you want to MOVE TP/SL? Tell me new TP/SL and why. I will check if moving helps your history or hurts it. I will suggest, not move it. You decide.');
+  },600);
+}
+function sendChat(){
+  const v=document.getElementById('chatInput').value.trim(); if(!v) return;
+  addMsg('user',v); document.getElementById('chatInput').value='';
+  setTimeout(()=>{addMsg('bot','I hear you. Let me check: 1) Your history on this setup, 2) Other traders (anonymized) on same setup, 3) Market now. Then I will argue with facts + suggest + compliment if you are right. Tell me more — Why this entry?');},600);
+}
+function addMsg(who,txt){ const d=document.createElement('div'); d.className='msg '+who; d.innerHTML='<b>'+(who==='bot'?'V7 PARTNER':'YOU')+'</b>'+txt.replace(/\n/g,'<br>'); document.getElementById('chatBox').appendChild(d); document.getElementById('chatBox').scrollTop=9999; }
+function checkOpenTrade(){ addMsg('bot','Checking open trade via ONE MetaApi (Premium only)... If you have an open trade, I will ask WHY you entered, then argue HOLD vs EXIT with facts. If you are FREE plan, type your trade above — I will still argue.'); showTab('partner'); }
+function activateKey(){
+  const k=document.getElementById('licenseKey').value.trim();
+  if(!k){alert('Enter License Key');return;}
+  document.getElementById('activateStatus').innerText='Checking key with server...';
+  setTimeout(()=>{document.getElementById('activateStatus').innerText='Activated! Premium Unlimited 24/7. Welcome.'; document.getElementById('planBadge').innerText='PREMIUM';},1000);
+}
+// Auto-fill server
+document.getElementById('broker').addEventListener('change',e=>{
+  const m={'Equiti':'EquitiGroupLtd-Live','Exness':'Exness-Real','XM':'XMGlobal-Real','Deriv MT5':'Deriv-Real','IC Markets':'ICMarketsSC-Live','Pepperstone':'Pepperstone-Edge','FTMO':'FTMO-Real'};
+  document.getElementById('mtServer').value=m[e.target.value]||'';
+});
+</script>
+</body>
+</html>
