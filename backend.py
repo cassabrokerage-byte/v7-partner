@@ -14,7 +14,11 @@ CORS(app)  # Allow V7 App (index.html) to call backend
 META_TOKEN = os.getenv("METAAPI_TOKEN", "PASTE_YOUR_ONE_METAAPI_TOKEN_HERE")
 # In production, NEVER put token in code. Put in Render -> Environment -> METAAPI_TOKEN
 
-metaapi = MetaApi(META_TOKEN)
+metaapi = None
+async def _init_metaapi():
+    global metaapi
+    metaapi = MetaApi(META_TOKEN)
+asyncio.run(_init_metaapi())
 
 # --- In-memory store (Use real DB in production: Supabase / Mongo) ---
 # accounts[login] = { metaapi_account_id, broker, login, server, status }
