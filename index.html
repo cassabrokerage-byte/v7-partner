@@ -202,6 +202,7 @@ function quickAsk(type){
 }
 function sendChat(){
   const v=document.getElementById('chatInput').value.trim(); if(!v) return;
+  
   addMsg('user',v); document.getElementById('chatInput').value='';
   setTimeout(()=>{addMsg('bot','I hear you. Let me check: 1) Your history on this setup, 2) Other traders (anonymized) on same setup, 3) Market now. Then I will argue with facts + suggest + compliment if you are right. Tell me more — Why this entry?');},600);
 }
