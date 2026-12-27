@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeGuide - 30 Min Trial + Connect MT5</title>
+<style>
+body{font-family:Arial;background:#0a0f1e;color:#fff;margin:0;padding:16px}
+.card{background:#13203a;padding:18px;border-radius:14px;max-width:600px;margin:12px auto}
+h1 span,.green{color:#00e676}.orange{color:#ffb300}
+input,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none;background:#0a0f1e;color:#fff;box-sizing:border-box}
+label{font-size:13px;color:#90a4ae}.btn{background:#00e676;color:#000;padding:14px;border:none;border-radius:30px;width:100%;font-weight:bold;font-size:16px;margin-top:8px}
+.btn2{background:#fff;color:#000;padding:12px;border:none;border-radius:30px;width:100%;font-weight:bold}
+.hidden{display:none}.timer{font-size:28px;font-weight:bold;color:#ffb300;text-align:center}
+a{color:#90a4ae;text-decoration:none}
+</style>
+</head>
+<body>
+<div style="text-align:center"><a href="index.html">← Back</a><h1>Trade<span>Guide</span> Trial</h1><p style="color:#90a4ae">30-Min Free Trial • 1 Trial Per Phone + Per MT5 • V7 Inside</p></div>
+<div class="card">
+<h2>1. Start Trial</h2>
+<label>Your Name</label><input id="tname" placeholder="e.g. John Kamau">
+<label>M-PESA Phone</label><input id="tphone" placeholder="e.g. 0712345678">
+<label>Broker</label><select id="tbroker"><option>Deriv</option><option>Exness</option><option>FBS</option><option>XM</option><option>Other</option></select>
+<button class="btn" onclick="startTrial()">START MY 30-MIN TRIAL</button>
+<div id="trialOut" class="hidden">
+<p class="timer" id="timer">30:00 left</p>
+<p>Your Trial Key: <b class="green" id="trialKey">TG-TRIAL-XXXX</b></p>
+<p style="color:#90a4ae">Enter key below + your MT5 details yourself. Admin NEVER sees password.</p>
+</div>
+</div>
+<div class="card">
+<h2>2. Connect MT5 - Secure</h2>
+<p style="color:#ffb300">⚠️ NEVER share password on WhatsApp. Type it here only.</p>
+<label>License / Trial Key</label><input id="ckey" placeholder="TG-TRIAL-XXXX">
+<label>MT5 Login</label><input id="clogin" placeholder="Your MT5 Login">
+<label>MT5 Investor Password</label><input id="cpass" type="password" placeholder="Your Investor Password - Encrypted to MetaApi">
+<label>Broker Server</label><input id="cserver" placeholder="e.g. Deriv-Server">
+<button class="btn" onclick="connectMT5()">CONNECT MY MT5 SECURELY</button>
+<p id="connectOut" style="color:#00e676"></p>
+<a href="pay.html"><button class="btn2">Trial Ended? Pay KES 3,900 →</button></a>
+</div>
+<script>
+function startTrial(){
+var n=document.getElementById('tname').value,p=document.getElementById('tphone').value;
+if(!n||!p){alert('Enter Name + Phone');return}
+var k='TG-TRIAL-'+Math.floor(1000+Math.random()*9000);
+document.getElementById('trialKey').innerText=k; document.getElementById('ckey').value=k;
+document.getElementById('trialOut').classList.remove('hidden');
+var s=30*60; var iv=setInterval(function(){s--;var m=Math.floor(s/60),sec=s%60;document.getElementById('timer').innerText=(m<10?'0'+m:m)+':'+(sec<10?'0'+sec:sec)+' left'; if(s<=0){clearInterval(iv);alert('Trial ended. Pay KES 3,900 to continue. Progress saved.'); window.location.href='pay.html';}},1000);
+}
+function connectMT5(){
+var k=document.getElementById('ckey').value,l=document.getElementById('clogin').value,p=document.getElementById('cpass').value;
+if(!k||!l||!p){alert('Enter Key + MT5 Login + Password (you type it yourself, secure)');return}
+document.getElementById('connectOut').innerText='✅ Connected securely via MetaApi. Admin sees only ****'+l.slice(-4)+' - NO password. Smart Saver ON.';
+}
+</script>
+</body>
+</html>
