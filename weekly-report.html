@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeGuide - Weekly Hindrance Report</title>
+<style>
+body{font-family:Arial;background:#0a0f1e;color:#fff;margin:0;padding:16px}
+.card{background:#13203a;padding:18px;border-radius:14px;max-width:600px;margin:12px auto}
+h1 span,.green{color:#00e676}.orange{color:#ffb300}.red{color:#ff5252}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none;background:#0a0f1e;color:#fff;box-sizing:border-box}
+label{font-size:13px;color:#90a4ae}.btn{background:#00e676;color:#000;padding:14px;border:none;border-radius:30px;width:100%;font-weight:bold;font-size:16px;margin-top:8px}
+.hidden{display:none}a{color:#90a4ae;text-decoration:none}
+</style>
+</head>
+<body>
+<div style="text-align:center"><a href="index.html">← Back</a><h1>Trade<span>Guide</span> Weekly Report</h1><p style="color:#90a4ae">Every Sunday • What blocked you? + 1 Fix for next week • V7</p></div>
+<div class="card">
+<label>Your Name / MT5 Login</label><input id="name" placeholder="e.g. John / 123456">
+<label>Trades This Week</label><input id="trades" type="number" placeholder="e.g. 8">
+<label>Wins / Losses</label><input id="wl" placeholder="e.g. 3 wins / 5 losses">
+<label>Net P/L This Week ($)</label><input id="pl" type="number" placeholder="e.g. -120">
+<label>Biggest Hindrance This Week?</label>
+<select id="hind"><option>Discipline - Broke plan</option><option>Risk - Over-risked</option><option>Strategy Jumping</option><option>Revenge Trading</option><option>FOMO / Overtrading</option><option>Strategy - Need fix</option></select>
+<label>What will you fix next week? (1 Fix Only)</label><textarea id="fix" placeholder="e.g. Risk 1% only, no trade without Trade Check..."></textarea>
+<button class="btn" onclick="gen()">GENERATE MY WEEKLY REPORT</button>
+</div>
+<div class="card hidden" id="out">
+<h2 class="green">Your Weekly Hindrance Report</h2>
+<p id="r1"></p><p id="r2"></p><p id="r3"></p><p id="r4"></p>
+<p style="color:#90a4ae">Screenshot this. Send to Admin on WhatsApp if you want review. Admin sends combined report Sunday.</p>
+</div>
+<script>
+function gen(){var n=document.getElementById('name').value,t=document.getElementById('trades').value,wl=document.getElementById('wl').value,pl=document.getElementById('pl').value,h=document.getElementById('hind').value,f=document.getElementById('fix').value;if(!n||!f){alert('Enter Name + 1 Fix');return}document.getElementById('out').classList.remove('hidden');document.getElementById('r1').innerHTML='Trader: <b>'+n+'</b> • Trades: '+t+' • '+wl+' • P/L: $'+pl;document.getElementById('r2').innerHTML='Main Hindrance: <b class="orange">'+h+'</b>';document.getElementById('r3').innerHTML='1 Fix For Next Week: <b class="green">'+f+'</b>';document.getElementById('r4').innerHTML=parseFloat(pl)>=0?'Verdict: <b class="green">PROGRESS - Keep doing what works. Don\'t increase risk.</b>':'Verdict: <b class="red">FIX HINDRANCE FIRST</b> - Profit comes after discipline. Stick to 1 fix.';}
+</script>
+</body>
+</html>
