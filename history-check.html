@@ -31,7 +31,10 @@ var sub=txt.substring(i,i+180); var m=sub.match(/-?\d+(\.\d+)?/g); return m?m.ma
 }
 function bracketAmt(txt,key){
 var i=txt.toLowerCase().indexOf(key.toLowerCase()); if(i<0) return 0;
-var sub=txt.substring(i,i+220);
+// FIX $14 BUG: Read ONLY this line, not next lines. Stop at newline.
+var end=txt.indexOf('\n', i);
+if(end<0) end=i+220;
+var sub=txt.substring(i,end);
 var all=sub.match(/\(([^)]+)\)/g); if(!all) return 0;
 // Take last bracket that is a number, ignore (profit in money)
 for(var k=all.length-1;k>=0;k--){var v=parseFloat(all[k].replace(/[()]/g,'')); if(!isNaN(v)) return v;}
@@ -86,7 +89,6 @@ else if(llow.includes('nas100')) pair='NAS100';
 else if(llow.includes('us30')) pair='US30';
 var hm=line.match(/(\d{1,2}):(\d{2})/); if(hm) hour=parseInt(hm[1]);
 var parts=line.split(/\s+/); var last=parts[parts.length-1]; var pv=parseFloat(last);
-// FIX: Real profit for 0.01 lot is -$500 to +$500. Bigger = Price, skip.
 if(!isNaN(pv) && Math.abs(pv)>0.001 && Math.abs(pv)<=500) profit=pv;
 else {skipped++; continue;}
 if(pair && profit!==null){found=true; if(!pairStats[pair]) pairStats[pair]={w:0,l:0,p:0,total:0}; pairStats[pair].total++; pairStats[pair].p+=profit; if(profit>0) pairStats[pair].w++; else pairStats[pair].l++;
