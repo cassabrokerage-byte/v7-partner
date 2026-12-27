@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeGuide - History Check</title>
+<style>
+body{font-family:Arial;background:#0a0f1e;color:#fff;margin:0;padding:16px}
+h1 span{color:#00e676}.card{background:#13203a;padding:18px;border-radius:14px;max-width:650px;margin:12px auto}
+input,textarea,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none;background:#0a0f1e;color:#fff;box-sizing:border-box}
+label{font-size:13px;color:#90a4ae}.btn{background:#00e676;color:#000;padding:14px;border:none;border-radius:30px;width:100%;font-weight:bold;font-size:16px}
+.btn2{background:#ffab00;color:#000;padding:12px;border:none;border-radius:30px;width:100%;font-weight:bold;margin-top:8px}
+#result{display:none}a{color:#90a4ae;text-decoration:none}.small{font-size:12px;color:#90a4ae}
+#preview{max-width:100%;border-radius:10px;display:none;margin-top:10px}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #333;padding:8px;font-size:13px;text-align:center}th{background:#0a0f1e}
+.win{color:#00e676}.loss{color:#ff5252}
+</style>
+</head>
+<body>
+<div style="text-align:center"><a href="index.html">← Back</a><h1>Trade<span>Guide</span> History Check</h1><p style="color:#90a4ae">Upload history. V7 tells you your real pattern — not feelings.</p></div>
+
+<div class="card">
+<h3 style="color:#00e676">1. Upload History Screenshot (Optional)</h3>
+<p class="small">MT5 → History → Screenshot your last trades → Upload here so you remember them while you type below.</p>
+<input type="file" accept="image/*" onchange="showImg(event)">
+<img id="preview">
+<h3 style="color:#00e676">2. Type Your Last Trades</h3>
+<p class="small">One trade per line. Format:<br><b>Pair, Result, Profit</b><br>Example: V75, WIN, 12  (means you won $12)<br>Example: V75, LOSS, -8</p>
+<textarea id="history" rows="10" placeholder="V75, WIN, 12
+V75, LOSS, -8
+V75, LOSS, -10
+XAUUSD, WIN, 25
+V75, WIN, 5"></textarea>
+<label>Starting Balance ($)</label><input id="startBal" type="number" placeholder="e.g. 100">
+<button class="btn" onclick="checkHistory()">CHECK MY HISTORY →</button>
+</div>
+
+<div class="card" id="result">
+<h3 style="color:#00e676">V7 Partner — Your History Truth:</h3>
+<div id="out"></div>
+<div id="tableOut"></div>
+<button class="btn2" onclick="clearAll()">CLEAR + ADD NEW HISTORY</button>
+</div>
+
+<script>
+function showImg(e){var r=new FileReader();r.onload=function(){var p=document.getElementById('preview');p.src=r.result;p.style.display='block'};r.readAsDataURL(e.target.files[0])}
+function checkHistory(){
+var txt=document.getElementById('history').value.trim();
+document.getElementById('result').style.display='block';
+if(!txt){document.getElementById('out').innerHTML='⚠️ Partner, paste your trades first. One per line: <b>Pair, WIN/LOSS, Profit</b>';return}
+var lines=txt.split('\n'); var wins=0, losses=0, totalP=0, biggestWin=0, biggestLoss=0, rows='';
+var lastWasLoss=false, revengeCount=0, streak=0, maxLossStreak=0, curLossStreak=0;
+var pairCount={};
+for(var i=0;i<lines.length;i++){
+var parts=lines[i].split(','); if(parts.length<3) continue;
+var pair=parts[0].trim().toUpperCase(); var res=parts[1].trim().toUpperCase(); var profit=parseFloat(parts[2]);
+if(isNaN(profit)) continue;
+pairCount[pair]=(pairCount[pair]||0)+1;
+totalP+=profit;
+var isWin = (res.includes('WIN') && profit>=0) || profit>0;
+if(isWin){wins++; if(profit>biggestWin) biggestWin=profit; curLossStreak=0; lastWasLoss=false; }
+else {losses++; if(profit<biggestLoss) biggestLoss=profit; curLossStreak++; if(curLossStreak>maxLossStreak) maxLossStreak=curLossStreak; if(lastWasLoss) revengeCount++; lastWasLoss=true; }
+rows+='<tr><td>'+pair+'</td><td class="'+(isWin?'win':'loss')+'">'+(isWin?'WIN ✅':'LOSS ❌')+'</td><td>'+profit+'</td></tr>';
+}
+var total=wins+losses;
+if(total==0){document.getElementById('out').innerHTML='⚠️ I could not read your format. Use: <b>V75, WIN, 12</b> — one per line.';return}
+var winRate=(wins/total*100).toFixed(0);
+var startBal=parseFloat(document.getElementById('startBal').value)||0;
+var out=[];
+out.push('<b>Total Trades:</b> '+total+' | <b>Wins:</b> '+wins+' | <b>Losses:</b> '+losses+' | <b>Win Rate:</b> '+winRate+'% | <b>Total Profit:</b> $'+totalP.toFixed(2));
+if(startBal>0) out.push('<b>Balance:</b> $'+startBal+' → $'+(startBal+totalP).toFixed(2)+' '+(totalP>=0?'🟢':'🔴'));
+out.push('<b>Biggest Win:</b> $'+biggestWin+' | <b>Biggest Loss:</b> $'+biggestLoss);
+out.push('<b>Longest Losing Streak:</b> '+maxLossStreak+' losses in a row');
+out.push('<br><b>--- V7 CLEAR TAKE ---</b>');
+if(winRate>=60 && totalP>0) out.push('✅ <b>Good trader:</b> '+winRate+'% win rate and profit. Keep doing what you are doing. Protect it — do not increase lot just because you are winning.');
+else if(winRate>=50 && totalP<=0) out.push('⚠️ <b>Win rate is OK ('+winRate+'%) but you are losing money.</b> That means your losses are BIGGER than your wins. Your SL is too big, or TP too small. Partner advice: Check RR — you need wins to be bigger than losses.');
+else if(winRate<50 && totalP<0) out.push('❌ <b>Real problem:</b> '+winRate+'% win rate + losing money. You are not unlucky, you have a pattern. See below.');
+if(revengeCount>=2) out.push('🔴 <b>REVENGE TRADING FOUND:</b> You had '+revengeCount+' times where you lost, then immediately lost again. That is revenge / chasing. Partner rule: After 2 losses in a row, STOP for the day. You are trading emotions, not setup.');
+if(maxLossStreak>=3) out.push('🔴 <b>Losing Streak:</b> '+maxLossStreak+' losses in a row. After 2 losses, your brain wants to recover fast — that is when you blow. Rule: 2 losses = stop.');
+// Worst pair
+var worstPair='', worstCount=0; for(var p in pairCount){if(pairCount[p]>worstCount){worstCount=pairCount[p]; worstPair=p}}
+out.push('📊 <b>Most Traded Pair:</b> '+worstPair+' ('+worstCount+' trades). If you keep losing on this pair, stop it for 1 week and focus on one pair you win on.');
+out.push('<br><b>Final Partner Call:</b> History does not lie. If win rate <50% + revenge found, your problem is NOT strategy — it is discipline. Fix: 1 trade per day, max 2 losses = stop, RR 1:2 minimum.');
+document.getElementById('out').innerHTML=out.join('<br><br>');
+document.getElementById('tableOut').innerHTML='<table><tr><th>Pair</th><th>Result</th><th>Profit $</th></tr>'+rows+'</table>';
+}
+function clearAll(){document.getElementById('history').value='';document.getElementById('result').style.display='none'}
+</script>
+</body>
+</html>
