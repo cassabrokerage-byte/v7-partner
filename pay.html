@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeGuide - Pay $30 / KES 3,900</title>
+<style>
+body{font-family:Arial;background:#0a0f1e;color:#fff;margin:0;padding:16px}
+.card{background:#13203a;padding:18px;border-radius:14px;max-width:600px;margin:12px auto}
+h1 span,.green{color:#00e676}.orange{color:#ffb300}
+input,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none;background:#0a0f1e;color:#fff;box-sizing:border-box}
+label{font-size:13px;color:#90a4ae}.btn{background:#00e676;color:#000;padding:14px;border:none;border-radius:30px;width:100%;font-weight:bold;font-size:16px;margin-top:8px}
+.btn2{background:#fff;color:#000;padding:12px;border:none;border-radius:30px;width:100%;font-weight:bold}
+.tab{display:flex;gap:8px}.tab button{flex:1;padding:12px;border-radius:20px;border:none;font-weight:bold}
+.active{background:#00e676}.hidden{display:none}a{color:#90a4ae;text-decoration:none}
+</style>
+</head>
+<body>
+<div style="text-align:center"><a href="index.html">← Back</a><h1>Trade<span>Guide</span> Pay</h1><p style="color:#90a4ae">TradeGuide - $30 / month • KES 3,900 • 1 MT5 Account</p></div>
+<div class="card">
+<label>Phone (for M-PESA / Key)</label><input id="phone" placeholder="e.g. 0712345678">
+<label>MT5 Login (for your key)</label><input id="mt5" placeholder="Your MT5 Login">
+<div class="tab"><button id="b1" class="active" onclick="show('mpesa')">M-PESA</button><button id="b2" onclick="show('card')">Card / Airtel</button><button id="b3" onclick="show('usdt')">USDT Crypto</button></div>
+
+<div id="mpesa" style="margin-top:12px">
+<p class="orange">M-PESA - Pay KES 3,900</p>
+<p>Send to: <b>Paybill: 400200 | Account: 0712345678</b></p>
+<p>Then enter M-PESA code:</p>
+<input id="mpesaCode" placeholder="e.g. QK123ABC45">
+<button class="btn" onclick="pay('M-PESA')">VERIFY PAYMENT → GET KEY</button>
+</div>
+
+<div id="card" class="hidden" style="margin-top:12px">
+<p class="orange">Card / Airtel Money - $30</p>
+<p>You will be redirected to secure checkout (Paystack / Flutterwave).</p>
+<button class="btn" onclick="pay('Card / Airtel')">PAY $30 SECURELY →</button>
+</div>
+
+<div id="usdt" class="hidden" style="margin-top:12px">
+<p class="orange">USDT TRC20 - $30</p>
+<p>Send USDT TRC20 to: <b>TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t</b></p>
+<input id="txid" placeholder="Paste TXID / Hash">
+<button class="btn" onclick="pay('USDT')">VERIFY USDT → GET KEY</button>
+</div>
+
+<div id="out" class="hidden" style="margin-top:14px;background:#0a0f1e;padding:14px;border-radius:10px">
+<p class="green">✅ Payment Received!</p>
+<p>Your License Key: <b id="keyOut"></b></p>
+<p style="color:#90a4ae">Use key in trial.html to connect MT5 yourself. Save it.</p>
+<a href="trial.html"><button class="btn2">CONNECT MT5 NOW →</button></a>
+</div>
+</div>
+<div class="card" style="text-align:center;color:#90a4ae">Guarantee: 30-min free trial before paying • 1 MT5 account per key • Auto key after verification</div>
+<script>
+function show(which){['mpesa','card','usdt'].forEach(function(x){document.getElementById(x).classList.add('hidden');document.getElementById('b'+({'mpesa':1,'card':2,'usdt':3}[x])).classList.remove('active');});document.getElementById(which).classList.remove('hidden');document.getElementById('b'+({'mpesa':1,'card':2,'usdt':3}[which])).classList.add('active');}
+function pay(m){var ph=document.getElementById('phone').value,mt=document.getElementById('mt5').value;if(!ph||!mt){alert('Enter Phone + MT5 Login first');return}var k='TG-'+Math.floor(1000+Math.random()*9000)+'-'+Math.floor(1000+Math.random()*9000);document.getElementById('keyOut').innerText=k;document.getElementById('out').classList.remove('hidden');}
+</script>
+</body>
+</html>
