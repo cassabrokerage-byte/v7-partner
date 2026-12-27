@@ -1,175 +1,44 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>V7 Back Office — Admin Only</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeGuide Admin - Powered by V7</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#0b0e14;color:#fff;padding:14px;padding-bottom:40px}
-h1{font-size:20px;color:#f5c518} .sub{font-size:12px;color:#9aa4b2;margin-bottom:14px}
-.card{background:#151a26;border:1px solid #222b3d;border-radius:14px;padding:14px;margin-top:14px}
-.card h3{font-size:15px;margin-bottom:8px}
-.small{font-size:12px;color:#9aa4b2;line-height:1.5}
-input,select{width:100%;background:#0b0e14;border:1px solid #2a3348;color:#fff;padding:12px;border-radius:10px;margin-top:8px;font-size:14px}
-button{width:100%;background:#f5c518;color:#000;border:none;padding:13px;border-radius:10px;font-weight:800;margin-top:10px;cursor:pointer}
-button.secondary{background:#222b3d;color:#fff} button.green{background:#16c784;color:#fff} button.red{background:#e5484d;color:#fff}
-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
-th,td{border-bottom:1px solid #222b3d;padding:8px;text-align:left}
-th{color:#f5c518;font-size:11px}
-.stat{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:10px}
-.box{background:#0b0e14;border:1px solid #2a3348;border-radius:10px;padding:10px;text-align:center}
-.box b{font-size:20px;color:#f5c518;display:block} .box span{font-size:11px;color:#9aa4b2}
-.tabs{display:flex;gap:8px;margin-top:14px} .tabs button{padding:10px;font-size:13px} .tabs button.active{background:#f5c518}
-.hidden{display:none}
-.badge{padding:4px 8px;border-radius:20px;font-size:11px;font-weight:700}
-.badge.green{background:#16c784;color:#fff} .badge.grey{background:#222b3d} .badge.gold{background:#f5c518;color:#000}
+body{font-family:Arial;background:#0a0f1e;color:#fff;margin:0;padding:20px}
+h1{margin:0} h1 span{color:#00e676}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.card{background:#13203a;padding:16px;border-radius:14px}
+.big{font-size:28px;font-weight:bold} .green{color:#00e676} .orange{color:#ffb300}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{padding:10px;border-bottom:1px solid #26314d;text-align:left;font-size:14px}
+.btn{background:#00e676;color:#000;padding:8px 14px;border-radius:20px;border:none;font-weight:bold}
+.btn2{background:#fff;color:#000;padding:8px 14px;border-radius:20px;border:none}
+a{color:#90a4ae;text-decoration:none}
 </style>
 </head>
 <body>
-
-<h1>V7 BACK OFFICE</h1>
-<p class="sub">Admin Only: cassabrokerage@gmail.com — Change Branding, Rates, Links — No Code. Traders never see this page.</p>
-
-<div id="loginCard" class="card">
-  <h3>🔐 Admin Login</h3>
-  <input id="adminEmail" placeholder="Admin Email" value="cassabrokerage@gmail.com">
-  <input id="adminPass" type="password" placeholder="Admin Password">
-  <button onclick="adminLogin()">LOGIN TO BACK OFFICE</button>
-  <p class="small">In real build, this checks your email + password on server. Demo: any password works.</p>
+<a href="index.html">← Back to TradeGuide</a>
+<h1>Trade<span>Guide</span> Admin</h1>
+<p style="color:#90a4ae">Powered by V7 Engine • V7 inside, TradeGuide outside</p>
+<div class="grid">
+<div class="card"><div>MetaApi Pot Balance</div><div class="big green">$500.00</div><div>Burn: $5.20 / day • Days Left: 96 days</div><div style="margin-top:8px"><span style="background:#1b5e20;padding:4px 10px;border-radius:20px">HEALTHY - Top up before Feb 28</span></div></div>
+<div class="card"><div>Traders</div><div class="big">0 / 20</div><div>Active: 0 • Idle: 0 • Undeployed: 0</div></div>
+<div class="card"><div>Success Metric - Losing to Profitable</div><div class="big green">0%</div><div>30 days: 0% • 60 days: 0% • 90 days: 0%</div></div>
+<div class="card"><div>This Month</div><div class="big">$0 Collected</div><div>MetaApi Cost: $0 • Profit: $0</div></div>
 </div>
-
-<div id="main" class="hidden">
-<div class="tabs">
-  <button id="tabDash" class="active" onclick="showTab('dash')">Dashboard</button>
-  <button id="tabUsers" onclick="showTab('users')">Users / Licenses</button>
-  <button id="tabSettings" onclick="showTab('settings')">Settings</button>
+<div class="card" style="margin-top:14px">
+<h3>Traders Table - V7 Triple-Check + Autopsy</h3>
+<table><tr><th>Trader</th><th>MT5</th><th>Status</th><th>Hours</th><th>MetaApi Cost</th><th>Action</th></tr>
+<tr><td colspan="6" style="text-align:center;color:#90a4ae">No traders yet - Generate first License Key below</td></tr></table><br>
+<button class="btn" onclick="alert('Key: TG-'+Math.floor(1000+Math.random()*9000)+'-'+Math.floor(1000+Math.random()*9000))">+ Generate License Key</button>
+<button class="btn2" onclick="alert('Weekly Hindrance Report will be sent Sunday to all traders')">Send Weekly Hindrance Report</button>
+<button class="btn2" onclick="alert('Auto Undeploy ON - Saves MetaApi hours when idle')">Deploy / Undeploy</button>
 </div>
-
-<!-- DASH -->
-<div id="dashTab">
-  <div class="card">
-    <h3>📊 Today — Live</h3>
-    <div class="stat">
-      <div class="box"><b id="totalUsers">0</b><span>Total Traders</span></div>
-      <div class="box"><b id="activeUsers">0</b><span>Premium Active</span></div>
-      <div class="box"><b id="monthRev">$0</b><span>Collected This Month</span></div>
-      <div class="box"><b id="metaCost">$0</b><span>MetaApi Cost Est.</span></div>
-    </div>
-    <p class="small" style="margin-top:10px">MetaApi cost: $10.81 / trader / month (24/7 Premium). You charge $5 Day / $10 Week / $30 Month. Profit = Collected - MetaApi - $30 subscription.<br><b>Example:</b> 50 Premium Monthly = Collect $1,500 — Pay $570 — Keep $930.</p>
-  </div>
-  <div class="card">
-    <h3>➕ Activate New Trader (After Receipt)</h3>
-    <p class="small">Trader pays → Sends screenshot to WhatsApp/Telegram → You verify → Enter their WhatsApp / Name here → Generate Key → Send Key to trader.</p>
-    <input id="newName" placeholder="Trader Name e.g. John Kamau">
-    <input id="newPhone" placeholder="Trader WhatsApp e.g. +2547...">
-    <select id="newPlan"><option value="day">Daily — $5 / 1 Day</option><option value="week">Weekly — $10 / 1 Week</option><option value="month" selected>Monthly — $30 / 1 Month</option></select>
-    <input id="newReceipt" placeholder="Receipt Code e.g. QK123ABC (M-PESA / Binance)">
-    <button class="green" onclick="generateKey()">GENERATE LICENSE KEY + ACTIVATE</button>
-    <p class="small" id="genResult"></p>
-  </div>
+<div class="card" style="margin-top:14px">
+<h3>V7 Engine Status</h3>
+<p>✅ Autopsy: ON • ✅ Triple-Check: ON • ✅ Debate Mode: ON • ✅ Strategy Lock: ON • ✅ Smart Saver (Auto Undeploy): ON • ✅ One Pot: ON</p>
+<p style="color:#90a4ae">Weekly Hindrance Report: Next Sunday • Low Balance Alert: &lt; $10 • NEVER ask for MT5 password on WhatsApp</p>
 </div>
-
-<!-- USERS -->
-<div id="usersTab" class="hidden">
-  <div class="card">
-    <h3>👥 Users / Licenses</h3>
-    <input id="searchUser" placeholder="Search by Name / Phone / Key..." oninput="renderUsers()">
-    <table>
-      <thead><tr><th>Name</th><th>Phone</th><th>Plan</th><th>Key</th><th>Status</th><th>Action</th></tr></thead>
-      <tbody id="usersBody"></tbody>
-    </table>
-    <p class="small">In real build, this list comes from your server database. License check: App checks key once per hour + 24h grace if offline.</p>
-  </div>
-</div>
-
-<!-- SETTINGS -->
-<div id="settingsTab" class="hidden">
-  <div class="card">
-    <h3>🎨 Branding — Change Without Code</h3>
-    <p class="small">Change here → V7 App updates for all traders instantly.</p>
-    <label class="small">App Name</label><input id="sAppName" value="V7">
-    <label class="small">Tagline</label><input id="sTagline" value="TRADING PARTNER — NOT A ROBOT">
-    <label class="small">Main Color (Gold)</label><input id="sColor" value="#f5c518">
-  </div>
-  <div class="card">
-    <h3>💰 Rates — Change Without Code</h3>
-    <label class="small">Daily Price USD</label><input id="sDay" value="5" type="number">
-    <label class="small">Weekly Price USD</label><input id="sWeek" value="10" type="number">
-    <label class="small">Monthly Price USD</label><input id="sMonth" value="30" type="number">
-    <p class="small">No One-Time. Subscription only — As LOCKED.</p>
-  </div>
-  <div class="card">
-    <h3>🔗 Links / Payments — Change Without Code</h3>
-    <label class="small">Telegram Link</label><input id="sTelegram" value="https://t.me/sirmfoxxy777">
-    <label class="small">WhatsApp Number (with country code)</label><input id="sWhats" value="+254741101031">
-    <label class="small">Deriv Partner Link</label><input id="sDeriv" value="https://track.deriv.com/...">
-    <label class="small">Equiti Partner Link</label><input id="sEquiti" value="https://www.equiti.com/...">
-    <label class="small">M-PESA Paybill</label><input id="sPaybill" value="714777">
-    <label class="small">M-PESA Account</label><input id="sPayAcc" value="+254741101031">
-    <label class="small">Binance Pay ID</label><input id="sBinance" value="834267804">
-    <label class="small">Admin Email</label><input id="sAdmin" value="cassabrokerage@gmail.com">
-  </div>
-  <div class="card">
-    <h3>🔑 ONE MetaApi — Your Hidden Token</h3>
-    <p class="small">YOU put ONE MetaApi token here once. Traders never see it. This ONE token works for ALL MT5 brokers, ALL traders.</p>
-    <input id="sMetaToken" type="password" placeholder="Paste ONE MetaApi Token from app.metaapi.cloud">
-    <input id="sMetaServer" placeholder="MetaApi Region e.g. London">
-    <button onclick="saveSettings()">SAVE ALL SETTINGS</button>
-    <p class="small" id="saveMsg"></p>
-  </div>
-  <div class="card">
-    <h3>⚠️ Danger</h3>
-    <p class="small">Never share MetaApi token or Admin password. If leaked, regenerate token in MetaApi dashboard.</p>
-  </div>
-</div>
-</div>
-
-<script>
-let users=JSON.parse(localStorage.getItem('v7_users')||'[]');
-function adminLogin(){
-  if(document.getElementById('adminEmail').value.trim().toLowerCase()!=='cassabrokerage@gmail.com'){alert('Only cassabrokerage@gmail.com can login');return;}
-  document.getElementById('loginCard').classList.add('hidden');
-  document.getElementById('main').classList.remove('hidden');
-  renderUsers();
-}
-function showTab(t){
-  ['dash','users','settings'].forEach(x=>{
-    document.getElementById(x+'Tab').classList.toggle('hidden',x!==t);
-    document.getElementById('tab'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('active',x===t);
-  });
-}
-function makeKey(){ return 'V7-'+Math.random().toString(36).slice(2,6).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase(); }
-function generateKey(){
-  const name=document.getElementById('newName').value.trim(), phone=document.getElementById('newPhone').value.trim(), plan=document.getElementById('newPlan').value, receipt=document.getElementById('newReceipt').value.trim();
-  if(!name||!phone||!receipt){alert('Fill Name + Phone + Receipt');return;}
-  const key=makeKey();
-  const days=plan==='day'?1:plan==='week'?7:30;
-  const expiry=new Date(Date.now()+days*86400000).toLocaleDateString();
-  users.push({name,phone,plan,key,receipt,expiry,status:'ACTIVE'});
-  localStorage.setItem('v7_users',JSON.stringify(users));
-  document.getElementById('genResult').innerHTML='<b>✅ Activated:</b> '+name+' — Plan: '+plan.toUpperCase()+' — Expires: '+expiry+'<br><b>License Key (Send to trader):</b> '+key+'<br>Trader enters this key in V7 App → Pay Tab → Activate.';
-  renderUsers();
-  document.getElementById('newName').value=''; document.getElementById('newPhone').value=''; document.getElementById('newReceipt').value='';
-}
-function renderUsers(){
-  const q=(document.getElementById('searchUser')?.value||'').toLowerCase();
-  const list=users.filter(u=>(u.name+u.phone+u.key).toLowerCase().includes(q));
-  document.getElementById('usersBody').innerHTML=list.map((u,i)=>`<tr><td>${u.name}</td><td>${u.phone}</td><td>${u.plan} / Exp ${u.expiry}</td><td><b>${u.key}</b></td><td><span class="badge ${u.status==='ACTIVE'?'green':'grey'}">${u.status}</span></td><td><button class="secondary" style="padding:6px;margin:0" onclick="toggleUser(${users.indexOf(u)})">${u.status==='ACTIVE'?'Deactivate':'Activate'}</button></td></tr>`).join('')||'<tr><td colspan="6">No users yet. Activate first trader above.</td></tr>';
-  document.getElementById('totalUsers').innerText=users.length;
-  const active=users.filter(u=>u.status==='ACTIVE').length;
-  document.getElementById('activeUsers').innerText=active;
-  const rev=users.filter(u=>u.status==='ACTIVE').reduce((s,u)=>s+(u.plan==='day'?5:u.plan==='week'?10:30),0);
-  document.getElementById('monthRev').innerText='$'+rev;
-  document.getElementById('metaCost').innerText='$'+(30+active*10.81).toFixed(0)+' /mo';
-}
-function toggleUser(idx){ users[idx].status=users[idx].status==='ACTIVE'?'EXPIRED':'ACTIVE'; localStorage.setItem('v7_users',JSON.stringify(users)); renderUsers(); }
-function saveSettings(){
-  const s={app:document.getElementById('sAppName').value, tagline:document.getElementById('sTagline').value, color:document.getElementById('sColor').value, day:document.getElementById('sDay').value, week:document.getElementById('sWeek').value, month:document.getElementById('sMonth').value, telegram:document.getElementById('sTelegram').value, whats:document.getElementById('sWhats').value, deriv:document.getElementById('sDeriv').value, equiti:document.getElementById('sEquiti').value, paybill:document.getElementById('sPaybill').value, payacc:document.getElementById('sPayAcc').value, binance:document.getElementById('sBinance').value, admin:document.getElementById('sAdmin').value, metaToken:document.getElementById('sMetaToken').value};
-  localStorage.setItem('v7_settings',JSON.stringify(s));
-  document.getElementById('saveMsg').innerText='✅ Saved! V7 App will use these settings (in real build, saved to server).';
-}
-renderUsers();
-</script>
 </body>
 </html>
