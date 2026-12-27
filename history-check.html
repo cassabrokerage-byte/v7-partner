@@ -9,89 +9,98 @@ body{font-family:Arial;background:#0a0f1e;color:#fff;margin:0;padding:16px}
 h1 span{color:#00e676}.card{background:#13203a;padding:18px;border-radius:14px;max-width:650px;margin:12px auto}
 input,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none;background:#0a0f1e;color:#fff;box-sizing:border-box}
 .btn{background:#00e676;color:#000;padding:14px;border:none;border-radius:30px;width:100%;font-weight:bold;font-size:16px}
+.btn2{background:#ffab00;color:#000;padding:12px;border:none;border-radius:30px;width:100%;font-weight:bold;margin-top:8px}
 #result{display:none}a{color:#90a4ae;text-decoration:none}.small{font-size:12px;color:#90a4ae}
 table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #333;padding:8px;font-size:13px;text-align:center}
 .win{color:#00e676}.loss{color:#ff5252}
 </style>
 </head>
 <body>
-<div style="text-align:center"><a href="index.html">← Back</a><h1>Trade<span>Guide</span> History Check</h1><p style="color:#90a4ae">Paste anything. V7 finds profits.</p></div>
+<div style="text-align:center"><a href="index.html">← Back</a><h1>Trade<span>Guide</span> History Check</h1><p style="color:#90a4ae">Paste MT5 Report OR simple trades. V7 reads both.</p></div>
 <div class="card">
-<p class="small"><b>EASIEST WAY — Do this on laptop:</b><br>1. MT5 → History → Look at <b>Profit</b> column only<br>2. Copy just the Profit numbers, one per line:<br><b>-0.70<br>-0.60<br>3.18<br>-0.50</b><br><br>Or paste full MT5 — V7 will try to find profits. Or type: V75, WIN, 12</p>
-<textarea id="history" rows="10" placeholder="-0.70
--0.60
-3.18
--0.50"></textarea>
+<p class="small"><b>WAY 1 - MT5 REPORT (Easiest):</b><br>MT5 → History → Right-click → Save as Report → Open file → Ctrl+A → Ctrl+C → Paste here<br><br><b>WAY 2 - SIMPLE:</b><br>V75, WIN, 12<br>V75, LOSS, -8<br><br><b>WAY 3 - PROFITS ONLY:</b><br>-0.70<br>3.18</p>
+<textarea id="history" rows="10" placeholder="Paste MT5 Report here..."></textarea>
 <label>Starting Balance ($)</label><input id="startBal" type="number" placeholder="e.g. 100">
 <button class="btn" onclick="checkHistory()">CHECK MY HISTORY →</button>
-<p id="debug" class="small"></p>
+<button class="btn2" onclick="document.getElementById('history').value='';document.getElementById('result').style.display='none'">CLEAR</button>
 </div>
 <div class="card" id="result"><h3 style="color:#00e676">V7 Partner — Your History Truth:</h3><div id="out"></div><div id="tableOut"></div></div>
 <script>
+function numAfter(text, key){
+var i=text.toLowerCase().indexOf(key.toLowerCase()); if(i<0) return null;
+var sub=text.substring(i, i+120); var m=sub.match(/-?\d+(\.\d+)?/g); if(!m) return null;
+// First number after key is often the value, but for "Profit trades ( % of total ): 176 (46.38%)" first is count, second is %
+return m;
+}
 function checkHistory(){
 var txt=document.getElementById('history').value.trim();
 document.getElementById('result').style.display='block';
-document.getElementById('debug').innerHTML='';
 if(!txt){document.getElementById('out').innerHTML='⚠️ Paste something first.';return}
-var lines=txt.split('\n'); var trades=[];
-for(var i=0;i<lines.length;i++){
-var line=lines[i].trim(); if(!line) continue;
-// Mode 1: Simple V75, WIN, 12
-if(line.split(',').length>=3){
-var p=line.split(','); var profit=parseFloat(p[2]); if(!isNaN(profit)){trades.push({pair:p[0].trim().toUpperCase()||'TRADE',profit:profit}); continue;}
-}
-// Mode 2: Just a number: -0.70 or 3.18
-if(/^[-+]?\d+(\.\d+)?$/.test(line)){
-trades.push({pair:'TRADE',profit:parseFloat(line)}); continue;
-}
-// Mode 3: Raw MT5 line with OUT - take LAST small number as profit
-var low=line.toLowerCase();
-if(low.includes('out') || low.includes('step') || low.includes('volatility') || low.includes('crash') || low.includes('boom')){
-var nums=line.match(/-?\d+\.\d+/g);
-if(nums){
-for(var k=nums.length-1;k>=0;k--){
-var v=parseFloat(nums[k]);
-// Profit is usually small: -100 to +100, and not a ticket (ticket is big integer, not decimal) and not balance
-if(Math.abs(v)<=1000 && Math.abs(v)>0.01){trades.push({pair:'MT5',profit:v}); break;}
-}
-}
-continue;
-}
-// Mode 4: Any line with a small decimal at end, e.g. "7313.5 ... 3.98" - take last number
-var nums2=line.match(/-?\d+\.\d+/g);
-if(nums2 && nums2.length>=2){
-var last=parseFloat(nums2[nums2.length-1]);
-if(Math.abs(last)<=100 && line.length>20){trades.push({pair:'MT5',profit:last});}
-}
-}
-document.getElementById('debug').innerHTML='V7 found '+trades.length+' trades in your paste. If 0, paste only Profit numbers.';
-if(trades.length==0){
-document.getElementById('out').innerHTML='⚠️ I found 0 trades.<br><br><b>Do this instead — 100% works:</b><br>1. In MT5, look at Profit column<br>2. Type ONLY profits, one per line, like:<br>-0.70<br>-0.60<br>3.18<br><br>Try that and click CHECK again.';
+var low=txt.toLowerCase();
+// MODE A: MT5 REPORT DETECTED
+if(low.includes('profit trades') || low.includes('loss trades') || low.includes('maximal consecutive') || low.includes('average profit')){
+var out=[];
+var pt=numAfter(txt,'Profit trades'); var lt=numAfter(txt,'Loss trades');
+var wins=pt?parseFloat(pt[0]):0; var losses=lt?parseFloat(lt[0]):0;
+var winPct=pt && pt[1]?parseFloat(pt[1]):0;
+var total=wins+losses; var wr=total>0?Math.round(wins/total*100):winPct;
+var largestWin=numAfter(txt,'Largest profit trade'); var largestLoss=numAfter(txt,'Largest loss trade');
+var avgWin=numAfter(txt,'Average profit trade'); var avgLoss=numAfter(txt,'Average loss trade');
+var maxWinStreak=numAfter(txt,'Maximal consecutive profit'); var maxLossStreak=numAfter(txt,'Maximal consecutive loss');
+var maxWinCount=numAfter(txt,'Maximum consecutive wins'); var maxLossCount=numAfter(txt,'Maximum consecutive losses');
+// Also try "Max consecutive"
+if(!maxWinCount) maxWinCount=numAfter(txt,'Max consecutive wins');
+if(!maxLossCount) maxLossCount=numAfter(txt,'Max consecutive losses');
+var lw=largestWin?parseFloat(largestWin[0]):0; var ll=largestLoss?parseFloat(largestLoss[0]):0;
+var aw=avgWin?parseFloat(avgWin[0]):0; var al=avgLoss?parseFloat(avgLoss[0]):0;
+var mcWin=maxWinCount?parseFloat(maxWinCount[0]):0; var mcLoss=maxLossCount?parseFloat(maxLossCount[0]):0;
+var mcWinAmt=maxWinStreak && maxWinStreak[1]?parseFloat(maxWinStreak[1]):(maxWinStreak?parseFloat(maxWinStreak[0]):0);
+var mcLossAmt=maxLossStreak && maxLossStreak[1]?parseFloat(maxLossStreak[1]):(maxLossStreak?parseFloat(maxLossStreak[0]):0);
+out.push('<b>✅ MT5 REPORT DETECTED — I read your report:</b><br><b>Total Trades:</b> '+total+' | <b>Wins:</b> '+wins+' | <b>Losses:</b> '+losses+' | <b>Win Rate:</b> '+wr+'%');
+out.push('<b>Largest Win:</b> $'+lw+' | <b>Largest Loss:</b> $'+ll+' | <b>Avg Win:</b> $'+aw+' | <b>Avg Loss:</b> $'+al);
+out.push('<b>Max Consecutive Wins:</b> '+mcWin+' (+$'+mcWinAmt+') | <b>Max Consecutive Losses:</b> '+mcLoss+' ($'+mcLossAmt+')');
+out.push('<br><b>--- V7 CLEAR TAKE ---</b>');
+if(aw>0 && al<0 && aw < Math.abs(al)) out.push('❌ <b>Losses Bigger Than Wins:</b> Avg Win $'+aw+' vs Avg Loss $'+al+'. You win small, lose big. Even with 50% win rate you bleed. Fix: Cut losses early, let winners run to 1:2 RR.');
+else if(aw>0 && al<0 && aw >= Math.abs(al)*1.5) out.push('✅ <b>RR Good:</b> Avg Win $'+aw+' is bigger than Avg Loss $'+al+'. Good risk management.');
+if(mcLoss>=5) out.push('🔴 <b>REVENGE / STREAK FOUND:</b> '+mcLoss+' losses in a row ($'+mcLossAmt+'). That one streak killed your account. Partner Rule: After 2 losses = STOP for day. If you had stopped at 2, you would have saved most of that $'+Math.abs(mcLossAmt)+'.');
+else if(mcLoss>=3) out.push('⚠️ <b>Losing Streak:</b> '+mcLoss+' in a row. Stop after 2 losses.');
+if(ll<0 && lw>0 && Math.abs(ll) > lw) out.push('⚠️ <b>One Big Loss:</b> Largest Loss $'+ll+' is bigger than Largest Win $'+lw+'. One bad trade wipes 2+ good trades. Check: Was that revenge or no SL?');
+if(wr>=45 && wr<=55 && aw < Math.abs(al)) out.push('<b>Final Call:</b> You are NOT a bad trader. Win rate '+wr+'% is normal. Your problem is discipline + RR, not strategy. Fix: 2 losses = stop, TP 2x SL, no revenge.');
+else if(wr<40) out.push('<b>Final Call:</b> Win rate '+wr+'% is low. Strategy needs work + discipline. Trade only A+ setups for 2 weeks.');
+else out.push('<b>Final Call:</b> History does not lie. Fix the streak first, profit will follow.');
+document.getElementById('out').innerHTML=out.join('<br><br>');
 document.getElementById('tableOut').innerHTML='';
 return;
 }
-var wins=0,losses=0,totalP=0,bigW=0,bigL=0,rows='',lastLoss=false,revenge=0,maxStreak=0,curStreak=0;
+// MODE B: SIMPLE + PROFITS ONLY
+var lines=txt.split('\n'); var trades=[];
+for(var i=0;i<lines.length;i++){
+var line=lines[i].trim(); if(!line) continue;
+if(line.split(',').length>=3){var p=line.split(','); var profit=parseFloat(p[2]); if(!isNaN(profit)){trades.push({pair:p[0].trim().toUpperCase()||'TRADE',profit:profit}); continue;}}
+if(/^[-+]?\d+(\.\d+)?$/.test(line)){trades.push({pair:'TRADE',profit:parseFloat(line)}); continue;}
+var lowL=line.toLowerCase();
+if(lowL.includes('out')){
+var nums=line.match(/-?\d+\.\d+/g);
+if(nums){for(var k=nums.length-1;k>=0;k--){var v=parseFloat(nums[k]); if(Math.abs(v)<=1000 && Math.abs(v)>0.01){trades.push({pair:'MT5',profit:v}); break;}}}
+}
+}
+if(trades.length==0){document.getElementById('out').innerHTML='⚠️ I found 0 trades.<br><br><b>Do this:</b><br>MT5 → History → Right-click → Save as Report → Open → Ctrl+A → Ctrl+C → Paste here.<br>OR paste only profits:<br>-0.70<br>3.18'; return;}
+var wins2=0,losses2=0,totalP=0,bigW=0,bigL=0,rows='',lastLoss=false,revenge=0,maxStreak=0,curStreak=0;
 for(var j=0;j<trades.length;j++){
 var t=trades[j]; var isWin=t.profit>0;
-if(isWin){wins++; if(t.profit>bigW) bigW=t.profit; curStreak=0; lastLoss=false;}
-else{losses++; if(t.profit<bigL) bigL=t.profit; curStreak++; if(curStreak>maxStreak) maxStreak=curStreak; if(lastLoss) revenge++; lastLoss=true;}
-totalP+=t.profit;
-rows+='<tr><td>'+t.pair+'</td><td class="'+(isWin?'win':'loss')+'">'+(isWin?'WIN ✅':'LOSS ❌')+'</td><td>'+t.profit.toFixed(2)+'</td></tr>';
+if(isWin){wins2++; if(t.profit>bigW) bigW=t.profit; curStreak=0; lastLoss=false;}
+else{losses2++; if(t.profit<bigL) bigL=t.profit; curStreak++; if(curStreak>maxStreak) maxStreak=curStreak; if(lastLoss) revenge++; lastLoss=true;}
+totalP+=t.profit; rows+='<tr><td>'+t.pair+'</td><td class="'+(isWin?'win':'loss')+'">'+(isWin?'WIN ✅':'LOSS ❌')+'</td><td>'+t.profit.toFixed(2)+'</td></tr>';
 }
-var total=wins+losses; var wr=Math.round(wins/total*100);
-var startBal=parseFloat(document.getElementById('startBal').value)||0;
-var out=[];
-out.push('<b>Trades Found:</b> '+total+' | <b>Wins:</b> '+wins+' | <b>Losses:</b> '+losses+' | <b>Win Rate:</b> '+wr+'% | <b>Total Profit:</b> $'+totalP.toFixed(2));
-if(startBal>0) out.push('<b>Balance:</b> $'+startBal+' → $'+(startBal+totalP).toFixed(2));
-out.push('<b>Biggest Win:</b> $'+bigW.toFixed(2)+' | <b>Biggest Loss:</b> $'+bigL.toFixed(2)+' | <b>Longest Losing Streak:</b> '+maxStreak);
-if(revenge>=2) out.push('🔴 <b>REVENGE FOUND:</b> '+revenge+' times you lost then immediately lost again. Rule: 2 losses = STOP for day.');
-else if(maxStreak>=2) out.push('⚠️ <b>Losing Streak:</b> '+maxStreak+' in a row. Stop after 2 losses.');
-if(wr>=60 && totalP>0) out.push('✅ <b>Good trader:</b> '+wr+'% + profit. Keep it.');
-else if(wr>=50 && totalP<=0) out.push('⚠️ <b>Win rate OK but losing money:</b> Losses bigger than wins. Check RR.');
-else if(wr<50) out.push('❌ <b>Pattern problem:</b> '+wr+'% win rate. Problem is discipline, not luck. Fix: 1 trade/day, RR 1:2 min, 2 losses = stop.');
-out.push('<br><b>Final Call:</b> History does not lie.');
-document.getElementById('out').innerHTML=out.join('<br><br>');
-document.getElementById('tableOut').innerHTML='<table><tr><th>Pair</th><th>Result</th><th>Profit $</th></tr>'+rows+'</table>';
+var total2=wins2+losses2; var wr2=Math.round(wins2/total2*100);
+var out2=[];
+out2.push('<b>Trades Found:</b> '+total2+' | <b>Wins:</b> '+wins2+' | <b>Losses:</b> '+losses2+' | <b>Win Rate:</b> '+wr2+'% | <b>Total Profit:</b> $'+totalP.toFixed(2));
+out2.push('<b>Biggest Win:</b> $'+bigW.toFixed(2)+' | <b>Biggest Loss:</b> $'+bigL.toFixed(2)+' | <b>Longest Losing Streak:</b> '+maxStreak);
+if(revenge>=2) out2.push('🔴 <b>REVENGE FOUND:</b> '+revenge+' times loss after loss. Rule: 2 losses = STOP.');
+if(wr2<50) out2.push('❌ <b>Pattern:</b> '+wr2+'% win rate. Fix discipline: 1 trade/day, RR 1:2, 2 losses = stop.');
+out2.push('<br><b>Final Call:</b> History does not lie.');
+document.getElementById('out').innerHTML=out2.join('<br><br>');
+document.getElementById('tableOut').innerHTML='<table><tr><th>Pair</th><th>Result</th><th>Profit</th></tr>'+rows+'</table>';
 }
 </script>
 </body>
