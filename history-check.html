@@ -3,48 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TradeGuide V7 - Your Trading Partner</title>
+<title>TradeGuide - History Check</title>
 <style>
-body{font-family:Arial;background:#0a0f1e;color:#fff;margin:0;padding:16px;text-align:center}
-h1{font-size:32px}h1 span{color:#00e676}.card{background:#13203a;padding:20px;border-radius:14px;max-width:600px;margin:14px auto;text-align:left}
-.btn{display:block;background:#00e676;color:#000;padding:16px;border-radius:30px;font-weight:bold;font-size:17px;text-decoration:none;text-align:center;margin:10px 0}
-.btn2{display:block;background:#ffab00;color:#000;padding:16px;border-radius:30px;font-weight:bold;font-size:17px;text-decoration:none;text-align:center;margin:10px 0}
-.small{font-size:13px;color:#90a4ae}.green{color:#00e676}.badge{background:#00e676;color:#000;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+body{font-family:Arial;background:#0a0f1e;color:#fff;margin:0;padding:16px}
+h1 span{color:#00e676}.card{background:#13203a;padding:18px;border-radius:14px;max-width:650px;margin:12px auto}
+input,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none;background:#0a0f1e;color:#fff;box-sizing:border-box}
+.btn{background:#00e676;color:#000;padding:14px;border:none;border-radius:30px;width:100%;font-weight:bold;font-size:16px}
+#result{display:none}a{color:#90a4ae;text-decoration:none}.small{font-size:12px;color:#90a4ae}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #333;padding:8px;font-size:13px;text-align:center}
+.win{color:#00e676}.loss{color:#ff5252}
 </style>
 </head>
 <body>
-<p><span class="badge">LIVE • V7 PARTNER</span></p>
-<h1>Trade<span style="color:#00e676">Guide</span> V7</h1>
-<p style="color:#90a4ae">Your Trading Partner, Not A Dictator<br>Mission: Protect Capital First. Profit Second.</p>
-
+<div style="text-align:center"><a href="index.html">← Back</a><h1>Trade<span>Guide</span> History Check</h1><p style="color:#90a4ae">Paste history. V7 tells you truth.</p></div>
 <div class="card">
-<h3>What does V7 do?</h3>
-<p>✅ Checks your trade BEFORE you take it<br>
-✅ Checks your HISTORY and finds your real mistake<br>
-✅ Manages your trade — HOLD / MOVE SL / EXIT<br>
-✅ You argue, you decide. V7 learns from you.</p>
-<a class="btn" href="trade-check.html">1. TRADE CHECK → Check One Trade</a>
-<p class="small">Screenshot + Entry / SL / TP + Reason → V7 gives clear take + recalculates RR if entry missed.</p>
-<a class="btn2" href="history-check.html">2. HISTORY CHECK → Check My Past Trades</a>
-<p class="small">Paste last trades: V75, WIN, 12 → V7 tells you Win Rate, Revenge Trading, Biggest Mistake.</p>
+<p class="small">One trade per line: <b>Pair, WIN/LOSS, Profit</b><br>Example:<br>V75, WIN, 12<br>V75, LOSS, -8</p>
+<textarea id="history" rows="8" placeholder="V75, WIN, 12
+V75, LOSS, -8
+V75, LOSS, -10"></textarea>
+<label>Starting Balance ($)</label><input id="startBal" type="number" placeholder="e.g. 100">
+<button class="btn" onclick="checkHistory()">CHECK MY HISTORY →</button>
 </div>
-
-<div class="card">
-<h3 class="green">How to use V7 — 3 Steps</h3>
-<p><b>Step 1:</b> Mark Entry, SL, TP on MT5 / TradingView → Screenshot<br>
-<b>Step 2:</b> Open Trade Check → Upload + Type numbers + Reason<br>
-<b>Step 3:</b> Ask V7 → Argue if you disagree → You decide</p>
-<p class="small">Works on phone + laptop. No app needed.</p>
-</div>
-
-<div class="card">
-<h3>Partner Rules</h3>
-<p>1. Max 2% risk per trade<br>
-2. 2 losses in a row = STOP for the day<br>
-3. No entry = no loss<br>
-4. Protect capital first</p>
-</div>
-
-<p class="small">Powered by Cassa Brokerage<br>TradeGuide V7 — Partner Mode</p>
+<div class="card" id="result"><h3 style="color:#00e676">V7 Partner — Your History Truth:</h3><div id="out"></div><div id="tableOut"></div></div>
+<script>
+function checkHistory(){
+var txt=document.getElementById('history').value.trim();
+document.getElementById('result').style.display='block';
+if(!txt){document.getElementById('out').innerHTML='⚠️ Paste trades first. Example: V75, WIN, 12';return}
+var lines=txt.split('\n'); var wins=0,losses=0,totalP=0,bigW=0,bigL=0,rows='',lastLoss=false,revenge=0,maxStreak=0,curStreak=0;
+for(var i=0;i<lines.length;i++){
+var p=lines[i].split(','); if(p.length<3) continue;
+var pair=p[0].trim().toUpperCase(); var profit=parseFloat(p[2]); if(isNaN(profit)) continue;
+var isWin=profit>0;
+if(isWin){wins++; if(profit>bigW) bigW=profit; curStreak=0; lastLoss=false;}
+else{losses++; if(profit<bigL) bigL=profit; curStreak++; if(curStreak>maxStreak) maxStreak=curStreak; if(lastLoss) revenge++; lastLoss=true;}
+totalP+=profit;
+rows+='<tr><td>'+pair+'</td><td class="'+(isWin?'win':'loss')+'">'+(isWin?'WIN ✅':'LOSS ❌')+'</td><td>'+profit+'</td></tr>';
+}
+var total=wins+losses;
+if(total==0){document.getElementById('out').innerHTML='⚠️ Use format: V75, WIN, 12';return}
+var wr=Math.round(wins/total*100);
+var out=[];
+out.push('<b>Total:</b> '+total+' | <b>Wins:</b> '+wins+' | <b>Losses:</b> '+losses+' | <b>Win Rate:</b> '+wr+'% | <b>Total Profit:</b> $'+totalP.toFixed(2));
+out.push('<b>Biggest Win:</b> $'+bigW+' | <b>Biggest Loss:</b> $'+bigL+' | <b>Longest Losing Streak:</b> '+maxStreak);
+if(revenge>=2) out.push('🔴 <b>REVENGE FOUND:</b> '+revenge+' times you lost then immediately lost again. Rule: 2 losses = STOP for day.');
+else if(maxStreak>=2) out.push('⚠️ <b>Losing Streak:</b> '+maxStreak+' in a row. Stop after 2 losses.');
+if(wr>=60 && totalP>0) out.push('✅ <b>Good trader:</b> '+wr+'% + profit. Keep it, do not increase lot.');
+else if(wr>=50 && totalP<=0) out.push('⚠️ <b>Win rate OK but losing money:</b> Your losses are bigger than wins. Check RR.');
+else if(wr<50) out.push('❌ <b>Pattern problem:</b> '+wr+'% win rate. Problem is discipline, not luck. Fix: 1 trade/day, RR 1:2 minimum, 2 losses = stop.');
+out.push('<br><b>Final Call:</b> History does not lie. Fix discipline first.');
+document.getElementById('out').innerHTML=out.join('<br><br>');
+document.getElementById('tableOut').innerHTML='<table><tr><th>Pair</th><th>Result</th><th>Profit</th></tr>'+rows+'</table>';
+}
+</script>
 </body>
 </html>
