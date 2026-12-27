@@ -25,18 +25,20 @@ label{font-size:13px;color:#90a4ae}.btn{background:#00e676;color:#000;padding:14
 <label>Upload Screenshot</label>
 <input type="file" accept="image/*" onchange="showImg(event)">
 <img id="preview">
-<label>Pair</label><input id="pair" placeholder="e.g. Volatility 75 Index">
-<label>Entry / SL / TP — Type from your screenshot</label>
-<input id="entry" type="number" placeholder="Entry e.g. 42343">
-<input id="sl" type="number" placeholder="SL e.g. 42700">
-<input id="tp" type="number" placeholder="TP e.g. 41606">
-<label>Balance ($) + Leverage</label>
-<input id="bal" type="number" placeholder="Balance e.g. 100">
-<input id="lev" type="number" placeholder="Leverage e.g. 500">
+<label>Pair — Type ANY Pair</label><input id="pair" list="pairs" placeholder="e.g. Volatility 75 Index">
+<datalist id="pairs"><option value="Volatility 75 Index"><option value="Volatility 100 Index"><option value="Volatility 50 Index"><option value="Crash 300 Index"><option value="Boom 300 Index"><option value="EURUSD"><option value="GBPUSD"><option value="XAUUSD"><option value="BTCUSD"><option value="NAS100"><option value="US30"></datalist>
+
+<label>Entry</label><input id="entry" type="number" placeholder="Entry e.g. 42343">
+<label>Stop Loss</label><input id="sl" type="number" placeholder="SL e.g. 42700">
+<label>Take Profit</label><input id="tp" type="number" placeholder="TP e.g. 41606">
+
+<label>Balance ($)</label><input id="bal" type="number" placeholder="e.g. 30">
+<label>Leverage (e.g. 500)</label><input id="lev" type="number" placeholder="e.g. 500">
+<label>Lot Size (e.g. 0.01)</label><input id="lot" type="number" placeholder="e.g. 0.01">
 
 <h3 style="color:#00e676">2. Your Reason</h3>
 <p class="small">Be honest. Why are you taking this trade?</p>
-<textarea id="why" rows="4" placeholder="e.g. Price rejected from resistance 42615 on M5, I expect drop to 41606. I lost last trade, I want to recover..."></textarea>
+<textarea id="why" rows="4" placeholder="e.g. Price rejected from FVG zone + liquidity sweep, I expect reversal..."></textarea>
 <button class="btn" onclick="askPartner()">ASK V7 PARTNER</button>
 </div>
 
@@ -65,29 +67,34 @@ function showImg(e){var r=new FileReader();r.onload=function(){var p=document.ge
 function askPartner(){
 var pair=document.getElementById('pair').value||'Your pair';
 var e=parseFloat(document.getElementById('entry').value),sl=parseFloat(document.getElementById('sl').value),tp=parseFloat(document.getElementById('tp').value);
-var bal=parseFloat(document.getElementById('bal').value)||0,lev=parseFloat(document.getElementById('lev').value)||0;
+var bal=parseFloat(document.getElementById('bal').value)||0,lev=parseFloat(document.getElementById('lev').value)||0,lot=parseFloat(document.getElementById('lot').value)||0;
 var why=(document.getElementById('why').value||'').toLowerCase();
-var dir='SELL'; if(!isNaN(e)&&!isNaN(tp)&&tp>e) dir='BUY';
-var rr=0; if(!isNaN(e)&&!isNaN(sl)&&!isNaN(tp)){ if(dir=='BUY') rr=(tp-e)/(e-sl); else rr=(e-tp)/(sl-e); }
+document.getElementById('result').style.display='block';
+if(isNaN(e)||isNaN(sl)||isNaN(tp)){
+document.getElementById('advice').innerHTML='⚠️ <b>Partner, you forgot Entry / SL / TP.</b><br><br>I cannot check without them. Type Entry, SL and TP from your screenshot, then ask me again. I need those 3 numbers to calculate RR.';
+return;
+}
+var dir='SELL'; if(tp>e) dir='BUY';
+var rr=0; if(dir=='BUY') rr=(tp-e)/(e-sl); else rr=(e-tp)/(sl-e);
 var out=[];
-out.push('<b>Pair:</b> '+pair+' | <b>Direction I see:</b> '+dir+' | <b>RR:</b> 1:'+(isNaN(rr)?'?':rr.toFixed(2)));
-if(!isNaN(rr)&&rr<1.5) out.push('⚠️ <b>My worry:</b> RR 1:'+rr.toFixed(2)+' is low. If you lose 1, you need more than 1 win to recover. <b>My suggestion:</b> Move TP further or SL tighter — if market allows.');
-else if(!isNaN(rr)) out.push('✅ <b>RR looks good:</b> 1:'+rr.toFixed(2)+' - One win pays for losses. Good.');
+out.push('<b>Pair:</b> '+pair+' | <b>Direction I see:</b> '+dir+' | <b>RR:</b> 1:'+rr.toFixed(2));
+out.push('<b>Balance:</b> $'+bal+' | <b>Leverage:</b> 1:'+lev+' | <b>Lot:</b> '+lot);
+if(rr<1.5) out.push('⚠️ <b>My worry:</b> RR 1:'+rr.toFixed(2)+' is low. If you lose 1, you need more than 1 win to recover. <b>My suggestion:</b> Move TP further or SL tighter — if market allows.');
+else out.push('✅ <b>RR looks good:</b> 1:'+rr.toFixed(2)+' - One win pays for losses. Good.');
 var dist=Math.abs(e-sl);
-if(!isNaN(dist)&&dist<100) out.push('⚠️ <b>My worry:</b> SL is only '+dist.toFixed(0)+' points from Entry. On V75 / Gold, noise can hit that. <b>My suggestion:</b> Check last High/Low — is SL beyond it?');
+if(dist<100) out.push('⚠️ <b>My worry:</b> SL is only '+dist.toFixed(0)+' points from Entry. On V75 / Gold, noise can hit that. <b>My suggestion:</b> Check last High/Low — is SL beyond it?');
 if(why.includes('revenge')||why.includes('recover')||why.includes('lost')) out.push('⚠️ <b>I hear you:</b> You mentioned loss / recover. Are you revenge trading? <b>My suggestion:</b> If yes, take 30 min break. But you know yourself — tell me if I am wrong.');
 if(why.includes('fomo')||why.includes('chasing')||why.includes('moving fast')) out.push('⚠️ <b>I hear FOMO:</b> Price moving fast makes us chase. <b>My suggestion:</b> Wait for pullback to your entry. No entry = no loss.');
-if(why.includes('resistance')||why.includes('support')||why.includes('retest')||why.includes('breakout')) out.push('✅ <b>Good:</b> You traded a level (support/resistance/retest). That is real strategy, not gambling.');
-if(why.length<20) out.push('⚠️ <b>Tell me more:</b> Your reason is short. What did you see? Resistance? Breakout? Tell me so I can help better.');
+if(why.includes('resistance')||why.includes('support')||why.includes('retest')||why.includes('breakout')||why.includes('fvg')||why.includes('fair value')||why.includes('liquidity')||why.includes('supply')||why.includes('demand')||why.includes('order block')||why.includes('bos')||why.includes('choch')||why.includes('sweep')||why.includes('imbalance')||why.includes('mitigation')) out.push('✅ <b>Good:</b> You traded a real zone — FVG / Liquidity / Supply-Demand / Structure. That is real strategy, not gambling. Tell me: Is your SL beyond that zone?');
+if(why.length<20) out.push('⚠️ <b>Tell me more:</b> Your reason is short. What did you see? FVG? Liquidity? Tell me so I can help better.');
 if(lev>=1000) out.push('⚠️ <b>Leverage:</b> 1:'+lev+' is high. Small move = big loss. Partner advice: Use smaller lot.');
 if(bal>0) out.push('💰 <b>Capital:</b> Balance $'+bal+' - Remember partner rule: Protect it first. Max 2% = $'+(bal*0.02).toFixed(2)+' risk per trade.');
 out.push('<br><b>Partner summary:</b> I checked your screenshot numbers + your reason. Decision is yours. If you disagree with me, argue below — I learn from you.');
-document.getElementById('result').style.display='block';
 document.getElementById('advice').innerHTML=out.join('<br><br>');
 }
 function argueBack(){
 var a=document.getElementById('argue').value;
-if(!a) {document.getElementById('argueOut').innerHTML='Tell me why you disagree, partner.';return}
+if(!a){document.getElementById('argueOut').innerHTML='Tell me why you disagree, partner.';return}
 document.getElementById('argueOut').innerHTML='🤝 <b>V7 Partner:</b> Okay, I hear you — "'+a+'". <br><br>Noted. You know your chart better than me, I only see numbers. If you have checked SL beyond structure and you accept the risk, I respect your decision. I learned from this. Let us manage it together with Trade Manager below. Good luck, partner.';
 }
 function proceed(){document.getElementById('proceedMsg').innerHTML='✅ Noted. You decided. V7 logged it as YOUR decision. Protect capital, manage trade.'}
@@ -96,8 +103,8 @@ var e=parseFloat(document.getElementById('entry').value),sl=parseFloat(document.
 var dir='SELL'; if(!isNaN(e)&&!isNaN(tp)&&tp>e) dir='BUY';
 if(isNaN(cur)){document.getElementById('manageOut').innerHTML='Type current price';return}
 var o='';
-if(dir=='SELL'){ if(cur>=sl) o='⚠️ Partner: Price at SL. Advice: Exit, protect capital. Your call.'; else if(cur<=tp) o='✅ Partner: TP hit. Advice: Take profit.'; else if((e-cur)>=(e-sl)) o='🟢 Partner: +1R profit. Advice: Move SL to Breakeven, HOLD.'; else o='🟡 Partner: HOLD, let it run. Do not panic.'; }
-else { if(cur<=sl) o='⚠️ Partner: Price at SL. Advice: Exit.'; else if(cur>=tp) o='✅ Partner: TP hit. Take profit.'; else if((cur-e)>=(e-sl)) o='🟢 Partner: +1R profit. Move SL to Breakeven, HOLD.'; else o='🟡 Partner: HOLD.'; }
+if(dir=='SELL'){ if(cur>=sl) o='⚠️ Partner: Price at SL. Advice: Exit, protect capital. Your call.'; else if(cur<=tp) o='✅ Partner: TP hit. Advice: Take profit.'; else if((e-cur)>=(e-sl)) o='🟢 Partner: +1R profit. Advice: Move SL to Breakeven ('+e+'), HOLD.'; else o='🟡 Partner: HOLD, let it run. Do not panic.'; }
+else { if(cur<=sl) o='⚠️ Partner: Price at SL. Advice: Exit.'; else if(cur>=tp) o='✅ Partner: TP hit. Take profit.'; else if((cur-e)>=(e-sl)) o='🟢 Partner: +1R profit. Move SL to Breakeven ('+e+'), HOLD.'; else o='🟡 Partner: HOLD.'; }
 document.getElementById('manageOut').innerHTML=o;
 }
 </script>
