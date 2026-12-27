@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeGuide - Strategy Lock | V7</title>
+<style>
+body{font-family:Arial;background:#0a0f1e;color:#fff;margin:0;padding:16px}
+.card{background:#13203a;padding:18px;border-radius:14px;max-width:600px;margin:12px auto}
+h1 span,.green{color:#00e676}.orange{color:#ffb300}.red{color:#ff5252}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none;background:#0a0f1e;color:#fff;box-sizing:border-box}
+label{font-size:13px;color:#90a4ae}.btn{background:#00e676;color:#000;padding:14px;border:none;border-radius:30px;width:100%;font-weight:bold;font-size:16px;margin-top:8px}
+.hidden{display:none}a{color:#90a4ae;text-decoration:none}
+.progress{height:18px;background:#0a0f1e;border-radius:20px;overflow:hidden}.bar{height:100%;background:#00e676;width:0%}
+</style>
+</head>
+<body>
+<div style="text-align:center"><a href="index.html">← Back</a><h1>Trade<span>Guide</span> Strategy Lock</h1><p style="color:#90a4ae">Pick 1. Lock 30 Days. No Switching. V7 Blocks Jumping.</p></div>
+<div class="card">
+<label>Choose Your 1 Strategy</label>
+<select id="strat"><option>Breakout + Retest (H1)</option><option>Trend Pullback (H1/H4)</option><option>Supply & Demand (H4)</option><option>London Breakout (M15)</option><option>EMA Cross + HTF Trend</option></select>
+<label>Pair Focus</label><select id="pair"><option>XAUUSD only</option><option>EURUSD only</option><option>GBPUSD only</option><option>1 Pair + 1 Backup</option></select>
+<label>Your Rules (Write them)</label><textarea id="rules" placeholder="e.g. Only trade London, only H1 breakout+retest, RR 1:2, risk 1%..."></textarea>
+<label>Start Date</label><input id="date" type="date">
+<button class="btn" onclick="lock()">LOCK MY STRATEGY FOR 30 DAYS</button>
+</div>
+<div class="card hidden" id="out">
+<h2 class="green">🔒 LOCKED!</h2>
+<p id="lockInfo"></p>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<p>Day <b id="day">1</b> / 30 • <span id="left">29 days left</span></p>
+<p class="orange">⚠️ If you try to switch strategy, V7 will warn you. Switching resets your 30 days.</p>
+<button class="btn" onclick="alert('Tempted to switch? Don\'t. Finish 30 days. Your edge needs sample size. Do a Trade Check instead.')">I WANT TO SWITCH - STOP ME</button>
+</div>
+<script>
+function lock(){var s=document.getElementById('strat').value,p=document.getElementById('pair').value,r=document.getElementById('rules').value;if(!r||r.length<20){alert('Write your rules first - at least 1 line');return}document.getElementById('out').classList.remove('hidden');document.getElementById('lockInfo').innerHTML='Strategy: <b>'+s+'</b><br>Pair: '+p+'<br>Rules: '+r;document.getElementById('bar').style.width='3%';}
+</script>
+</body>
+</html>
