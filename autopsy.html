@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeGuide - Loss Autopsy | V7 Debrief</title>
+<style>
+body{font-family:Arial;background:#0a0f1e;color:#fff;margin:0;padding:16px}
+.card{background:#13203a;padding:18px;border-radius:14px;max-width:600px;margin:12px auto}
+h1 span,.green{color:#00e676}.red{color:#ff5252}.orange{color:#ffb300}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none;background:#0a0f1e;color:#fff;box-sizing:border-box}
+label{font-size:13px;color:#90a4ae}.btn{background:#00e676;color:#000;padding:14px;border:none;border-radius:30px;width:100%;font-weight:bold;font-size:16px;margin-top:8px}
+.hidden{display:none}a{color:#90a4ae;text-decoration:none}
+</style>
+</head>
+<body>
+<div style="text-align:center"><a href="index.html">← Back</a><h1>Trade<span>Guide</span> Autopsy</h1><p style="color:#90a4ae">Every loss has a lesson. V7 Debrief • No blame, just fix.</p></div>
+<div class="card">
+<label>Pair</label><select id="pair"><option>XAUUSD</option><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>BTCUSD</option><option>NAS100</option></select>
+<label>Loss Amount ($)</label><input id="loss" type="number" placeholder="e.g. 45">
+<label>What happened? Be honest</label><textarea id="what" placeholder="e.g. I entered late, moved SL, revenge traded after first loss..."></textarea>
+<label>Did you follow your plan?</label><select id="plan"><option value="yes">Yes - I followed plan</option><option value="no">No - I broke plan</option></select>
+<label>Did you follow Risk (max 2%)?</label><select id="risk"><option value="yes">Yes - 2% or less</option><option value="no">No - I over-risked</option></select>
+<label>Did you switch strategy mid-trade?</label><select id="switch"><option value="no">No</option><option value="yes">Yes - I switched</option></select>
+<button class="btn" onclick="autopsy()">RUN AUTOPSY</button>
+</div>
+<div class="card hidden" id="out">
+<h2 id="verdict"></h2><p id="cause"></p><p id="fix"></p><p id="lesson"></p>
+<p style="color:#90a4ae">This is saved to your Weekly Hindrance Report. Fix it once, don't repeat it.</p>
+<a href="trade-check.html"><button class="btn">DO NEXT TRADE CHECK →</button></a>
+</div>
+<script>
+function autopsy(){
+var w=document.getElementById('what').value,plan=document.getElementById('plan').value,risk=document.getElementById('risk').value,sw=document.getElementById('switch').value;
+var cause='',fix='',lesson='';
+if(plan=='no'&&risk=='no'){cause='Cause: <b class="red">DISCIPLINE + RISK</b> - You broke plan AND over-risked.';fix='Fix: Risk 1% next 5 trades. No trade without Trade Check PASS.';lesson='Lesson: Loss was not market. Loss was you. Fixable.';}
+else if(plan=='no'){cause='Cause: <b class="orange">DISCIPLINE</b> - You broke your own plan.';fix='Fix: Write plan before trade. If not in plan, no trade.';lesson='Lesson: Plan is your boss.';}
+else if(risk=='no'){cause='Cause: <b class="red">RISK</b> - You over-risked.';fix='Fix: 1% risk for next 10 trades. SL never moves.';lesson='Lesson: Risk kills accounts faster than bad strategy.';}
+else if(sw=='yes'){cause='Cause: <b class="orange">STRATEGY JUMPING</b> - You switched mid-trade.';fix='Fix: Strategy Lock - 30 days, 1 strategy, no switching.';lesson='Lesson: Switching = no edge.';}
+else{cause='Cause: <b class="green">STRATEGY / MARKET</b> - You followed plan, market just did not agree.';fix='Fix: Review strategy after 20 trades, not 1 loss. Keep going.';lesson='Lesson: Good losses happen. Stay consistent.';}
+document.getElementById('out').classList.remove('hidden');
+document.getElementById('verdict').innerHTML='Autopsy Complete';
+document.getElementById('cause').innerHTML=cause;
+document.getElementById('fix').innerHTML=fix;
+document.getElementById('lesson').innerHTML=lesson;
+}
+</script>
+</body>
+</html>
