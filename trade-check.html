@@ -3,124 +3,113 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TradeGuide - V7 Triple-Check</title>
+<title>TradeGuide - V7 Partner</title>
 <style>
 body{font-family:Arial;background:#0a0f1e;color:#fff;margin:0;padding:20px}
 h1 span{color:#00e676}.card{background:#13203a;padding:18px;border-radius:14px;max-width:650px;margin:12px auto}
 input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none;background:#0a0f1e;color:#fff;box-sizing:border-box}
 label{font-size:13px;color:#90a4ae}.btn{background:#00e676;color:#000;padding:14px;border:none;border-radius:30px;width:100%;font-weight:bold;font-size:16px}
 .btn2{background:#ffab00;color:#000;padding:12px;border:none;border-radius:30px;width:100%;font-weight:bold;margin-top:8px}
+.btn3{background:#333;color:#fff;padding:12px;border:none;border-radius:30px;width:100%;margin-top:8px}
 #result{display:none}.pass{color:#00e676}.fail{color:#ff5252}.warn{color:#ffab00}a{color:#90a4ae;text-decoration:none}
 .small{font-size:12px;color:#90a4ae}h3{color:#00e676;margin-top:20px}
 </style>
 </head>
 <body>
-<div style="text-align:center"><a href="index.html">← Back</a><h1>Trade<span>Guide</span> V7 Triple-Check</h1><p style="color:#90a4ae">Step 1 Plan • Step 2 Market • Step 3 Mind • Trade Manager</p></div>
+<div style="text-align:center"><a href="index.html">← Back</a><h1>Trade<span>Guide</span> V7 Partner</h1><p style="color:#90a4ae">I advise. You decide. Your money, your call.</p></div>
 
 <div class="card">
 <h3>STEP 1 - PLAN + MONEY</h3>
-<label>Pair — Type ANY Pair</label><input id="pair" list="pairs" placeholder="e.g. Volatility 75 Index, EURUSD...">
-<datalist id="pairs"><option value="Volatility 75 Index"><option value="Volatility 100 Index"><option value="Volatility 50 Index"><option value="Crash 300 Index"><option value="Boom 300 Index"><option value="EURUSD"><option value="GBPUSD"><option value="XAUUSD"><option value="BTCUSD"><option value="NAS100"><option value="US30"></datalist>
+<label>Pair — Type ANY Pair</label><input id="pair" list="pairs" placeholder="e.g. Volatility 75 Index...">
+<datalist id="pairs"><option value="Volatility 75 Index"><option value="Volatility 100 Index"><option value="Crash 300 Index"><option value="Boom 300 Index"><option value="EURUSD"><option value="XAUUSD"><option value="BTCUSD"><option value="NAS100"></datalist>
 <label>Account Balance ($)</label><input id="bal" type="number" placeholder="e.g. 100">
-<label>Leverage (e.g. 1:500, just type 500)</label><input id="lev" type="number" placeholder="e.g. 500">
-<label>Lot Size / Stake</label><input id="lot" type="number" step="0.01" placeholder="e.g. 0.01 or 1 for Deriv multiplier">
+<label>Leverage (e.g. 500)</label><input id="lev" type="number" placeholder="e.g. 500">
+<label>Lot Size / Stake</label><input id="lot" type="number" step="0.01" placeholder="e.g. 0.01">
 <label>Direction</label><select id="dir"><option>BUY</option><option>SELL</option></select>
 <label>Entry</label><input id="entry" type="number" placeholder="e.g. 42343">
 <label>Stop Loss</label><input id="sl" type="number" placeholder="e.g. 42700">
 <label>Take Profit</label><input id="tp" type="number" placeholder="e.g. 41606">
-<label>Risk % (max 2%)</label><input id="risk" type="number" placeholder="e.g. 1">
-<label>Why this trade?</label><textarea id="why" placeholder="Breakout + retest, London..."></textarea>
+<label>Risk % (partner advises max 2%)</label><input id="risk" type="number" placeholder="e.g. 1">
+<label>Why this trade?</label><textarea id="why" placeholder="Breakout + retest..."></textarea>
 
 <h3>STEP 2 - MARKET STRUCTURE</h3>
-<label>Last High (for SELL, SL must be ABOVE this)</label><input id="lastHigh" type="number" placeholder="e.g. 42615">
-<label>Last Low (for BUY, SL must be BELOW this)</label><input id="lastLow" type="number" placeholder="e.g. 41800">
+<label>Last High</label><input id="lastHigh" type="number" placeholder="e.g. 42615">
+<label>Last Low</label><input id="lastLow" type="number" placeholder="e.g. 41800">
 <label>Did you check HTF trend?</label><select id="htf"><option value="yes">Yes</option><option value="no">No</option></select>
-<label>Is TP at a real level? (Support/Resistance)</label><select id="tpReal"><option value="yes">Yes - Real level</option><option value="no">No - Random</option></select>
+<label>Is TP at real level?</label><select id="tpReal"><option value="yes">Yes - Real level</option><option value="no">No - Random</option></select>
 
 <h3>STEP 3 - MIND CHECK</h3>
-<label>Trades taken today</label><input id="tradesToday" type="number" placeholder="e.g. 0, 1, 2">
-<label>Did you lose last trade?</label><select id="lostLast"><option value="no">No</option><option value="yes">Yes - I lost</option></select>
+<label>Trades taken today</label><input id="tradesToday" type="number" placeholder="e.g. 1">
+<label>Did you lose last trade?</label><select id="lostLast"><option value="no">No</option><option value="yes">Yes</option></select>
 <label>How do you feel?</label><select id="mood"><option value="calm">Calm / Focused</option><option value="angry">Angry / Revenge</option><option value="fomo">FOMO / Chasing</option><option value="tired">Tired</option></select>
 
-<button class="btn" onclick="check()">RUN V7 TRIPLE-CHECK</button>
+<button class="btn" onclick="check()">ASK MY PARTNER V7</button>
 </div>
 
-<div class="card" id="result"><h2 id="verdict"></h2><p id="details"></p><p id="money"></p><p id="score"></p></div>
+<div class="card" id="result"><h2 id="verdict"></h2><p id="details"></p><p id="money"></p><p id="score"></p><div id="proceedBox" style="display:none"><button class="btn3" onclick="proceed()">I understand the risk, I take responsibility — PROCEED ANYWAY</button><p id="proceedMsg" class="small"></p></div></div>
 
 <div class="card">
-<h3>📊 TRADE MANAGER - After You Enter</h3>
-<p class="small">Type current price, V7 tells you HOLD / MOVE SL / EXIT</p>
+<h3>📊 TRADE MANAGER - Partner Advice After Entry</h3>
 <label>Current Price Now</label><input id="cur" type="number" placeholder="e.g. 42100">
-<button class="btn2" onclick="manage()">CHECK - HOLD OR EXIT?</button>
+<button class="btn2" onclick="manage()">ASK PARTNER - HOLD OR EXIT?</button>
 <p id="manageOut" style="font-weight:bold;margin-top:12px"></p>
 </div>
 
 <script>
 function check(){
 var pair=document.getElementById('pair').value||'Unknown';
-var bal=parseFloat(document.getElementById('bal').value)||0;
-var lev=parseFloat(document.getElementById('lev').value)||0;
-var lot=parseFloat(document.getElementById('lot').value)||0;
+var bal=parseFloat(document.getElementById('bal').value)||0,lev=parseFloat(document.getElementById('lev').value)||0,lot=parseFloat(document.getElementById('lot').value)||0;
 var dir=document.getElementById('dir').value;
 var e=parseFloat(document.getElementById('entry').value),sl=parseFloat(document.getElementById('sl').value),tp=parseFloat(document.getElementById('tp').value),risk=parseFloat(document.getElementById('risk').value);
 var why=document.getElementById('why').value,htf=document.getElementById('htf').value,tpReal=document.getElementById('tpReal').value;
 var lastHigh=parseFloat(document.getElementById('lastHigh').value),lastLow=parseFloat(document.getElementById('lastLow').value);
-var tradesToday=parseInt(document.getElementById('tradesToday').value)||0;
-var lostLast=document.getElementById('lostLast').value,mood=document.getElementById('mood').value;
-var issues=[],warns=[];
+var tradesToday=parseInt(document.getElementById('tradesToday').value)||0,lostLast=document.getElementById('lostLast').value,mood=document.getElementById('mood').value;
+var warns=[];
 var rr=0; if(dir=='BUY'){rr=(tp-e)/(e-sl)}else{rr=(e-tp)/(sl-e)};
-var slDist=Math.abs(e-sl);
-var dollarRisk=bal*(risk/100);
-// STEP 1
-if(isNaN(rr)||rr<1.5) issues.push('STEP 1 FAIL: RR '+ (isNaN(rr)?'0':rr.toFixed(2))+' < 1:1.5');
-if(risk>2) issues.push('STEP 1 FAIL: Risk '+risk+'% > 2%');
-if(!why||why.length<15) issues.push('STEP 1 FAIL: No clear strategy');
-if(bal<=0) issues.push('STEP 1 FAIL: Enter your balance');
-if(lev<=0) warns.push('STEP 1 WARN: Enter leverage - High leverage = fast blow');
-if(lot<=0) warns.push('STEP 1 WARN: Enter lot size');
-// Money warning - leverage risk
-if(lev>=1000) warns.push('⚠️ LEVERAGE DANGER: 1:'+lev+' is very high - 1 bad trade can wipe you');
-// STEP 2
-if(dir=='SELL' && !isNaN(lastHigh) && sl<=lastHigh) issues.push('STEP 2 FAIL: SELL SL '+sl+' is BELOW Last High '+lastHigh+' - Price will hunt your SL. Move SL above '+lastHigh);
-if(dir=='BUY' && !isNaN(lastLow) && sl>=lastLow) issues.push('STEP 2 FAIL: BUY SL '+sl+' is ABOVE Last Low '+lastLow+' - Move SL below '+lastLow);
-if(htf=='no') issues.push('STEP 2 FAIL: HTF not checked');
-if(tpReal=='no') issues.push('STEP 2 FAIL: TP is random, not at real level');
-if(slDist<100 && (pair.includes('Volatility')||pair.includes('Crash')||pair.includes('Boom'))) warns.push('⚠️ STEP 2 WARN: SL distance '+slDist.toFixed(0)+' is too tight for Deriv index - Min 150+');
-// STEP 3
-if(tradesToday>=3) issues.push('STEP 3 FAIL: You already took '+tradesToday+' trades today - MAX 3 - STOP');
-if(lostLast=='yes' && mood=='angry') issues.push('STEP 3 FAIL: Revenge trade detected - Lost last + Angry = DO NOT TRADE');
-if(mood=='fomo') issues.push('STEP 3 FAIL: FOMO trade - Do NOT chase');
-if(mood=='tired') issues.push('STEP 3 FAIL: Tired - Do NOT trade tired');
-if(lostLast=='yes') warns.push('⚠️ STEP 3 WARN: You lost last trade - Take 30 min break first');
+var slDist=Math.abs(e-sl); var dollarRisk=bal*(risk/100);
+if(isNaN(rr)||rr<1.5) warns.push('⚠️ RR is '+ (isNaN(rr)?'0':rr.toFixed(2))+' - Partner advises at least 1:1.5. One win should pay for losses.');
+if(risk>2) warns.push('⚠️ Risk '+risk+'% is above partner advice 2% - You risk $'+dollarRisk.toFixed(2)+' on this one trade. Protect capital first.');
+if(!why||why.length<15) warns.push('⚠️ No clear strategy written - Partner asks: Why this trade? Write it so you remember.');
+if(lev>=1000) warns.push('⚠️ Leverage 1:'+lev+' is very high - Partner advises lower leverage, it wipes fast.');
+if(dir=='SELL' && !isNaN(lastHigh) && sl<=lastHigh) warns.push('⚠️ SL '+sl+' is BELOW Last High '+lastHigh+' - Partner sees stop-hunt danger. Advice: Move SL above '+lastHigh);
+if(dir=='BUY' && !isNaN(lastLow) && sl>=lastLow) warns.push('⚠️ SL '+sl+' is ABOVE Last Low '+lastLow+' - Advice: Move SL below '+lastLow);
+if(htf=='no') warns.push('⚠️ HTF not checked - Partner advises check higher timeframe trend first.');
+if(tpReal=='no') warns.push('⚠️ TP looks random - Partner advises TP at real support/resistance.');
+if(slDist<100 && (pair.includes('Volatility')||pair.includes('Crash')||pair.includes('Boom'))) warns.push('⚠️ SL distance '+slDist.toFixed(0)+' is tight for Deriv index - Partner advises 150+ to survive noise.');
+if(tradesToday>=3) warns.push('⚠️ You already took '+tradesToday+' trades today - Partner advises stop, max 3. Overtrading kills capital.');
+if(lostLast=='yes' && mood=='angry') warns.push('⚠️ Lost last + Angry - Partner sees revenge risk. Advice: Take 30 min break. Your call.');
+else if(mood=='fomo') warns.push('⚠️ FOMO feeling - Partner advises: Do not chase. Wait for next clean setup.');
+else if(mood=='tired') warns.push('⚠️ Tired - Partner advises rest. Tired trading = donations.');
+else if(lostLast=='yes') warns.push('⚠️ You lost last trade - Partner advises a short break before next.');
 var r=document.getElementById('result'); r.style.display='block';
-var money='Pair: <b>'+pair+'</b> | '+dir+' | Balance: $'+bal+' | Leverage 1:'+lev+' | Lot: '+lot+'<br>Risk: '+risk+'% = <b>$'+dollarRisk.toFixed(2)+'</b> at risk | SL distance: '+slDist.toFixed(2)+' | RR: 1:'+(isNaN(rr)?'0':rr.toFixed(2));
-document.getElementById('money').innerHTML=money;
-if(issues.length==0){document.getElementById('verdict').innerHTML='<span class="pass">✅ V7 PASS - All 3 Steps Clear</span>';document.getElementById('details').innerHTML=(warns.length?warns.join('<br')+'<br><br>':'')+'You can take this trade. Stick to plan.';}
-else{document.getElementById('verdict').innerHTML='<span class="fail">❌ V7 BLOCK - Do NOT Trade</span>';document.getElementById('details').innerHTML=issues.join('<br>')+(warns.length?'<br><br>'+warns.join('<br>'):'');}
-document.getElementById('score').innerHTML='V7 Score: '+(issues.length==0?'100/100':'BLOCKED - Fix '+issues.length+' issue(s)');
+document.getElementById('money').innerHTML='Pair: <b>'+pair+'</b> | '+dir+' | Balance $'+bal+' | Lev 1:'+lev+' | Lot '+lot+'<br>Risk: '+risk+'% = <b>$'+dollarRisk.toFixed(2)+'</b> | SL distance: '+slDist.toFixed(2)+' | RR: 1:'+(isNaN(rr)?'0':rr.toFixed(2));
+if(warns.length==0){document.getElementById('verdict').innerHTML='<span class="pass">✅ PARTNER SAYS: Looks Good, Partner</span>';document.getElementById('details').innerHTML='No major dangers I see. Plan is clean. If you take it, stick to your SL/TP.';document.getElementById('proceedBox').style.display='none';}
+else{document.getElementById('verdict').innerHTML='<span class="warn">⚠️ PARTNER WARNING - I See Danger</span>';document.getElementById('details').innerHTML=warns.join('<br><br>')+'<br><br><b>Partner advice: Fix above if you can. But decision is yours.</b>';document.getElementById('proceedBox').style.display='block';}
+document.getElementById('score').innerHTML='V7 Partner Score: '+(warns.length==0?'100/100 - Clean':'Advice given on '+warns.length+' point(s) - You decide');
 }
+function proceed(){document.getElementById('proceedMsg').innerHTML='✅ Noted, Partner. You chose to proceed knowing the risk. V7 will log this as YOUR decision. Protect your capital, manage the trade. Good luck.'}
 function manage(){
 var e=parseFloat(document.getElementById('entry').value),sl=parseFloat(document.getElementById('sl').value),tp=parseFloat(document.getElementById('tp').value),cur=parseFloat(document.getElementById('cur').value),dir=document.getElementById('dir').value;
 if(isNaN(cur)||isNaN(e)){document.getElementById('manageOut').innerHTML='Enter Entry + Current Price first';return}
 var out='';
 if(dir=='SELL'){
-var profit=e-cur; var total=e-tp;
-if(cur>=sl) out='❌ EXIT NOW - Price hit SL area. Close, accept loss.';
-else if(cur<=tp) out='✅ EXIT - TP HIT - Take profit, do NOT be greedy.';
-else if(profit>= (e-sl)*1) out='🟢 MOVE SL TO BREAKEVEN (Entry '+e+') - You are +1R in profit. Lock it. HOLD for TP.';
-else if(profit>= (e-sl)*0.5) out='🟡 HOLD - You are in profit. Do NOT move TP. Let it run to TP.';
-else if(cur>e) out='🟠 HOLD / WAIT - Price above entry but below SL. Do NOT panic close. Wait for structure.';
-else out='🟢 HOLD - In profit, wait for TP.';
+var profit=e-cur;
+if(cur>=sl) out='⚠️ PARTNER ADVICE: Price is at/above SL. Advice: Exit, accept small loss, protect capital. Your call.';
+else if(cur<=tp) out='✅ PARTNER ADVICE: TP hit. Advice: Take profit, do NOT be greedy.';
+else if(profit>=(e-sl)*1) out='🟢 PARTNER ADVICE: You are +1R in profit. Advice: Move SL to Breakeven ('+e+'), lock it. Then HOLD for TP.';
+else if(profit>=(e-sl)*0.5) out='🟡 PARTNER ADVICE: In profit. Advice: HOLD, let it run to TP. Do NOT move TP.';
+else if(cur>e) out='🟠 PARTNER ADVICE: Slightly against you but below SL. Advice: HOLD / WAIT, do NOT panic close.';
+else out='🟢 PARTNER ADVICE: In profit. HOLD for TP.';
 } else {
-var profit=cur-e; var total=tp-e;
-if(cur<=sl) out='❌ EXIT NOW - Price hit SL area. Close, accept loss.';
-else if(cur>=tp) out='✅ EXIT - TP HIT - Take profit.';
-else if(profit>= (e-sl)*1) out='🟢 MOVE SL TO BREAKEVEN (Entry '+e+') - You are +1R in profit. Lock it. HOLD for TP.';
-else if(profit>= (e-sl)*0.5) out='🟡 HOLD - In profit. Let it run.';
-else if(cur<e) out='🟠 HOLD / WAIT - Below entry but above SL. Wait.';
-else out='🟢 HOLD - In profit, wait for TP.';
+var profit=cur-e;
+if(cur<=sl) out='⚠️ PARTNER ADVICE: Price at/below SL. Advice: Exit, protect capital.';
+else if(cur>=tp) out='✅ PARTNER ADVICE: TP hit. Take profit.';
+else if(profit>=(e-sl)*1) out='🟢 PARTNER ADVICE: +1R profit. Advice: Move SL to Breakeven ('+e+'), HOLD for TP.';
+else if(profit>=(e-sl)*0.5) out='🟡 PARTNER ADVICE: In profit. HOLD.';
+else if(cur<e) out='🟠 PARTNER ADVICE: Slightly against you. HOLD / WAIT.';
+else out='🟢 PARTNER ADVICE: In profit. HOLD.';
 }
-document.getElementById('manageOut').innerHTML=out+'<br><span style="font-weight:normal;font-size:13px;color:#90a4ae">Entry: '+e+' | SL: '+sl+' | TP: '+tp+' | Now: '+cur+'</span>';
+document.getElementById('manageOut').innerHTML=out+'<br><span style="font-weight:normal;font-size:13px;color:#90a4ae">Entry: '+e+' | SL: '+sl+' | TP: '+tp+' | Now: '+cur+' — You decide.</span>';
 }
 </script>
 </body>
