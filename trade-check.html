@@ -21,32 +21,28 @@ label{font-size:13px;color:#90a4ae}.btn{background:#00e676;color:#000;padding:14
 
 <div class="card">
 <h3 style="color:#00e676">1. Mark Your Chart & Screenshot</h3>
-<p class="small">On MT5 / TradingView: Mark ENTRY, SL, TP with lines → Take screenshot → Upload here</p>
+<p class="small">Mark ENTRY, SL, TP → Screenshot → Upload</p>
 <label>Upload Screenshot</label>
 <input type="file" accept="image/*" onchange="showImg(event)">
 <img id="preview">
 <label>Pair — Type ANY Pair</label><input id="pair" list="pairs" placeholder="e.g. Volatility 75 Index">
-<datalist id="pairs"><option value="Volatility 75 Index"><option value="Volatility 100 Index"><option value="Volatility 50 Index"><option value="Crash 300 Index"><option value="Boom 300 Index"><option value="EURUSD"><option value="GBPUSD"><option value="XAUUSD"><option value="BTCUSD"><option value="NAS100"><option value="US30"></datalist>
-
-<label>Entry</label><input id="entry" type="number" placeholder="Entry e.g. 42343">
-<label>Stop Loss</label><input id="sl" type="number" placeholder="SL e.g. 42700">
-<label>Take Profit</label><input id="tp" type="number" placeholder="TP e.g. 41606">
-
+<datalist id="pairs"><option value="Volatility 75 Index"><option value="Volatility 100 Index"><option value="Crash 300 Index"><option value="Boom 300 Index"><option value="EURUSD"><option value="XAUUSD"><option value="BTCUSD"><option value="NAS100"></datalist>
+<label>Entry</label><input id="entry" type="number" placeholder="Entry e.g. 41792">
+<label>Stop Loss</label><input id="sl" type="number" placeholder="SL e.g. 41616">
+<label>Take Profit</label><input id="tp" type="number" placeholder="TP e.g. 42606">
 <label>Balance ($)</label><input id="bal" type="number" placeholder="e.g. 30">
 <label>Leverage (e.g. 500)</label><input id="lev" type="number" placeholder="e.g. 500">
 <label>Lot Size (e.g. 0.01)</label><input id="lot" type="number" placeholder="e.g. 0.01">
-
 <h3 style="color:#00e676">2. Your Reason</h3>
-<p class="small">Be honest. Why are you taking this trade?</p>
-<textarea id="why" rows="4" placeholder="e.g. Price rejected from FVG zone + liquidity sweep, I expect reversal..."></textarea>
+<textarea id="why" rows="4" placeholder="e.g. FVG + liquidity, market will reverse..."></textarea>
 <button class="btn" onclick="askPartner()">ASK V7 PARTNER</button>
 </div>
 
 <div class="card" id="result">
 <h3 style="color:#00e676">V7 Partner Says:</h3>
 <div id="advice"></div>
-<div class="chat"><b>You can argue with me:</b><br><span class="small">If you disagree, tell me why. I will listen and learn.</span><br><br>
-<textarea id="argue" placeholder="e.g. But V7, my SL is tight because..."></textarea>
+<div class="chat"><b>Argue with me — Be specific:</b><br><span class="small">Example: "What is your take? Be clear" or "My SL is tight because..." or type current price: "Price now is 42087"</span><br><br>
+<textarea id="argue" placeholder="e.g. What is your take on this? Be clear. Price now is 42087"></textarea>
 <button class="btn2" onclick="argueBack()">ARGUE WITH V7 →</button>
 <p id="argueOut"></p>
 </div>
@@ -56,7 +52,6 @@ label{font-size:13px;color:#90a4ae}.btn{background:#00e676;color:#000;padding:14
 
 <div class="card">
 <h3 style="color:#00e676">3. Trade Manager</h3>
-<p class="small">After you enter, type current price:</p>
 <input id="cur" type="number" placeholder="Current price now">
 <button class="btn2" onclick="manage()">HOLD OR EXIT?</button>
 <p id="manageOut" style="font-weight:bold"></p>
@@ -64,6 +59,7 @@ label{font-size:13px;color:#90a4ae}.btn{background:#00e676;color:#000;padding:14
 
 <script>
 function showImg(e){var r=new FileReader();r.onload=function(){var p=document.getElementById('preview');p.src=r.result;p.style.display='block'};r.readAsDataURL(e.target.files[0])}
+function has(w, list){for(var i=0;i<list.length;i++){if(w.includes(list[i])) return true}return false}
 function askPartner(){
 var pair=document.getElementById('pair').value||'Your pair';
 var e=parseFloat(document.getElementById('entry').value),sl=parseFloat(document.getElementById('sl').value),tp=parseFloat(document.getElementById('tp').value);
@@ -71,31 +67,61 @@ var bal=parseFloat(document.getElementById('bal').value)||0,lev=parseFloat(docum
 var why=(document.getElementById('why').value||'').toLowerCase();
 document.getElementById('result').style.display='block';
 if(isNaN(e)||isNaN(sl)||isNaN(tp)){
-document.getElementById('advice').innerHTML='⚠️ <b>Partner, you forgot Entry / SL / TP.</b><br><br>I cannot check without them. Type Entry, SL and TP from your screenshot, then ask me again. I need those 3 numbers to calculate RR.';
+document.getElementById('advice').innerHTML='⚠️ <b>Partner, you forgot Entry / SL / TP.</b><br><br>I cannot check without them. Type Entry, SL and TP from your screenshot, then ask me again.';
 return;
 }
 var dir='SELL'; if(tp>e) dir='BUY';
 var rr=0; if(dir=='BUY') rr=(tp-e)/(e-sl); else rr=(e-tp)/(sl-e);
 var out=[];
-out.push('<b>Pair:</b> '+pair+' | <b>Direction I see:</b> '+dir+' | <b>RR:</b> 1:'+rr.toFixed(2));
-out.push('<b>Balance:</b> $'+bal+' | <b>Leverage:</b> 1:'+lev+' | <b>Lot:</b> '+lot);
-if(rr<1.5) out.push('⚠️ <b>My worry:</b> RR 1:'+rr.toFixed(2)+' is low. If you lose 1, you need more than 1 win to recover. <b>My suggestion:</b> Move TP further or SL tighter — if market allows.');
-else out.push('✅ <b>RR looks good:</b> 1:'+rr.toFixed(2)+' - One win pays for losses. Good.');
+out.push('<b>My Clear Take:</b><br>Pair: '+pair+' | '+dir+' | Entry '+e+' | SL '+sl+' (Risk '+Math.abs(e-sl).toFixed(0)+' points) | TP '+tp+' (Reward '+Math.abs(tp-e).toFixed(0)+' points) | <b>RR 1:'+rr.toFixed(2)+'</b>');
+if(rr<1.5) out.push('⚠️ <b>RR Problem:</b> 1:'+rr.toFixed(2)+' is low. One loss needs more than one win to recover. Suggestion: Move TP further or SL tighter — if market allows.');
+else out.push('✅ <b>RR Good:</b> 1:'+rr.toFixed(2)+' — One win pays for losses. This part is clean.');
 var dist=Math.abs(e-sl);
-if(dist<100) out.push('⚠️ <b>My worry:</b> SL is only '+dist.toFixed(0)+' points from Entry. On V75 / Gold, noise can hit that. <b>My suggestion:</b> Check last High/Low — is SL beyond it?');
-if(why.includes('revenge')||why.includes('recover')||why.includes('lost')) out.push('⚠️ <b>I hear you:</b> You mentioned loss / recover. Are you revenge trading? <b>My suggestion:</b> If yes, take 30 min break. But you know yourself — tell me if I am wrong.');
-if(why.includes('fomo')||why.includes('chasing')||why.includes('moving fast')) out.push('⚠️ <b>I hear FOMO:</b> Price moving fast makes us chase. <b>My suggestion:</b> Wait for pullback to your entry. No entry = no loss.');
-if(why.includes('resistance')||why.includes('support')||why.includes('retest')||why.includes('breakout')||why.includes('fvg')||why.includes('fair value')||why.includes('liquidity')||why.includes('supply')||why.includes('demand')||why.includes('order block')||why.includes('bos')||why.includes('choch')||why.includes('sweep')||why.includes('imbalance')||why.includes('mitigation')) out.push('✅ <b>Good:</b> You traded a real zone — FVG / Liquidity / Supply-Demand / Structure. That is real strategy, not gambling. Tell me: Is your SL beyond that zone?');
+if(dist<100) out.push('⚠️ <b>SL Too Tight?</b> SL is only '+dist.toFixed(0)+' points from Entry. On V75 / Gold, noise can hit that. Is SL beyond last High/Low? If not, move it.');
+else out.push('✅ <b>SL Distance OK:</b> '+dist.toFixed(0)+' points — not too tight, you can survive noise.');
+if(has(why,['revenge','recover','lost','blow','must win'])) out.push('⚠️ <b>Mind:</b> You mentioned loss / recover. Are you revenge trading? If yes, take 30 min break. Be honest with me.');
+if(has(why,['fomo','chasing','moving fast','pump','flying'])) out.push('⚠️ <b>Mind:</b> Sounds like FOMO / chasing. Wait for pullback to Entry. No entry = no loss.');
+if(has(why,['resistance','support','retest','breakout','fvg','fair value','liquidity','liquidty','liquitity','liq','supply','demand','order block','ob','bos','choch','sweep','imbalance','mitigation','zone'])) out.push('✅ <b>Strategy:</b> You traded a real zone — FVG / Liquidity / Supply-Demand / Structure. That is real strategy, not gambling. Good.');
 if(why.length<20) out.push('⚠️ <b>Tell me more:</b> Your reason is short. What did you see? FVG? Liquidity? Tell me so I can help better.');
-if(lev>=1000) out.push('⚠️ <b>Leverage:</b> 1:'+lev+' is high. Small move = big loss. Partner advice: Use smaller lot.');
-if(bal>0) out.push('💰 <b>Capital:</b> Balance $'+bal+' - Remember partner rule: Protect it first. Max 2% = $'+(bal*0.02).toFixed(2)+' risk per trade.');
-out.push('<br><b>Partner summary:</b> I checked your screenshot numbers + your reason. Decision is yours. If you disagree with me, argue below — I learn from you.');
+if(lev>=1000) out.push('⚠️ <b>Leverage:</b> 1:'+lev+' is high. Small move = big loss. Use smaller lot.');
+if(bal>0) out.push('💰 <b>Capital:</b> Balance $'+bal+' — Protect it first. Max 2% = $'+(bal*0.02).toFixed(2)+' risk per trade.');
+out.push('<br><b>Partner summary:</b> Decision is yours. If you disagree or want my clear take, argue below — type "What is your take? Be clear" + current price.');
 document.getElementById('advice').innerHTML=out.join('<br><br>');
 }
 function argueBack(){
-var a=document.getElementById('argue').value;
-if(!a){document.getElementById('argueOut').innerHTML='Tell me why you disagree, partner.';return}
-document.getElementById('argueOut').innerHTML='🤝 <b>V7 Partner:</b> Okay, I hear you — "'+a+'". <br><br>Noted. You know your chart better than me, I only see numbers. If you have checked SL beyond structure and you accept the risk, I respect your decision. I learned from this. Let us manage it together with Trade Manager below. Good luck, partner.';
+var a=document.getElementById('argue').value||'';
+var al=a.toLowerCase();
+var e=parseFloat(document.getElementById('entry').value),sl=parseFloat(document.getElementById('sl').value),tp=parseFloat(document.getElementById('tp').value);
+var pair=document.getElementById('pair').value||'Your pair';
+var why=(document.getElementById('why').value||'').toLowerCase();
+if(!a){document.getElementById('argueOut').innerHTML='Tell me what you disagree with, partner. Example: "What is your take? Be clear. Price now is 42087"';return}
+var dir='SELL'; if(!isNaN(e)&&!isNaN(tp)&&tp>e) dir='BUY';
+var rr=0; if(!isNaN(e)&&!isNaN(sl)&&!isNaN(tp)){ if(dir=='BUY') rr=(tp-e)/(e-sl); else rr=(e-tp)/(sl-e); }
+// Try to find current price in argue text - e.g. "42087" or "price now is 42087"
+var nums=a.match(/\d+(\.\d+)?/g); var cur=null;
+if(nums){ for(var i=0;i<nums.length;i++){var n=parseFloat(nums[i]); if(n>100){cur=n; break} } }
+var out='🤝 <b>V7 Partner — My Clear Take:</b><br><br>';
+out+='You said: "'+a+'"<br><br>';
+out+='<b>Your Trade:</b> '+pair+' '+dir+' | Entry '+e+' | SL '+sl+' | TP '+tp+' | Original RR 1:'+(isNaN(rr)?'?':rr.toFixed(2))+'<br><br>';
+if(cur!==null && !isNaN(e)){
+out+='<b>Current Price You Gave Me:</b> '+cur+'<br>';
+var away=Math.abs(cur-e);
+if(dir=='BUY'){
+if(cur>e+50){ var newRisk=cur-sl; var newReward=tp-cur; var newRR=newReward/newRisk; out+='⚠️ <b>Entry Missed:</b> Price is now '+cur+', which is '+away.toFixed(0)+' points ABOVE your Entry '+e+'.<br>If you buy NOW at '+cur+', your RR is no longer 1:'+rr.toFixed(2)+', it becomes <b>1:'+newRR.toFixed(2)+'</b> (Risk '+newRisk.toFixed(0)+' / Reward '+newReward.toFixed(0)+').<br><b>My clear advice: DO NOT chase.</b> Wait for pullback to '+e+'. If it never comes back, let it go. No entry = no loss.'; }
+else if(cur<sl) out+='❌ <b>Trade Invalid:</b> Price '+cur+' is already BELOW your SL '+sl+'. This trade is dead. Do NOT take it. Find new setup.';
+else out+='<b>Price is near Entry ('+away.toFixed(0)+' points away).</b> Trade is still valid. If you take it, stick to SL '+sl+' and TP '+tp+'.';
+} else {
+if(cur<e-50){ var newRisk=sl-cur; var newReward=cur-tp; var newRR=newReward/newRisk; out+='⚠️ <b>Entry Missed:</b> Price is now '+cur+', '+away.toFixed(0)+' points BELOW your Entry '+e+'.<br>If you sell NOW, RR becomes <b>1:'+newRR.toFixed(2)+'</b>, not 1:'+rr.toFixed(2)+'.<br><b>My clear advice: DO NOT chase.</b> Wait for pullback to '+e+'.'; }
+else if(cur>sl) out+='❌ <b>Trade Invalid:</b> Price '+cur+' is already ABOVE your SL '+sl+'. Do NOT take it.';
+else out+='<b>Price is near Entry.</b> Trade still valid. Stick to plan.';
+}
+out+='<br><br>';
+} else {
+out+='You did not tell me current price, so I cannot check if entry is missed. <b>Tell me: "Price now is XXXX"</b> and I will recalculate RR for you.<br><br>';
+}
+if(has(why,['fvg','fair value','liquidity','liquidty','liquitity','liq','supply','demand','order block','bos','choch','sweep','zone','resistance','support'])) out+='<b>On Your Strategy:</b> You said FVG / Liquidity zone. I believe you — that is a real setup. My only question: Is your SL beyond that zone? If YES, this is a good trade. If NO, move SL beyond zone, or skip.<br><br>';
+out+='<b>Final Partner Call:</b> I am not blocking you. If Entry is still valid + SL beyond zone + RR 1:1.5+, take it. If Entry is missed, wait. Your money, your call — but now you have the numbers, not just feelings.';
+document.getElementById('argueOut').innerHTML=out;
 }
 function proceed(){document.getElementById('proceedMsg').innerHTML='✅ Noted. You decided. V7 logged it as YOUR decision. Protect capital, manage trade.'}
 function manage(){
