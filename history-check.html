@@ -31,13 +31,12 @@ var sub=txt.substring(i,i+180); var m=sub.match(/-?\d+(\.\d+)?/g); return m?m.ma
 }
 function bracketAmt(txt,key){
 var i=txt.toLowerCase().indexOf(key.toLowerCase()); if(i<0) return 0;
-// FIX $14 BUG: Read ONLY this line, not next lines. Stop at newline.
 var end=txt.indexOf('\n', i);
 if(end<0) end=i+220;
 var sub=txt.substring(i,end);
 var all=sub.match(/\(([^)]+)\)/g); if(!all) return 0;
-// Take last bracket that is a number, ignore (profit in money)
-for(var k=all.length-1;k>=0;k--){var v=parseFloat(all[k].replace(/[()]/g,'')); if(!isNaN(v)) return v;}
+// FIXED: First NUMERIC bracket after key. Skips (profit in money), takes (44.17), stops before losses column.
+for(var k=0;k<all.length;k++){var v=parseFloat(all[k].replace(/[()]/g,'')); if(!isNaN(v)) return v;}
 return 0;
 }
 function checkHistory(){
