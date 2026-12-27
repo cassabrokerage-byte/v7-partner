@@ -15,45 +15,83 @@ table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid
 </style>
 </head>
 <body>
-<div style="text-align:center"><a href="index.html">← Back</a><h1>Trade<span>Guide</span> History Check</h1><p style="color:#90a4ae">Paste history. V7 tells you truth.</p></div>
+<div style="text-align:center"><a href="index.html">← Back</a><h1>Trade<span>Guide</span> History Check</h1><p style="color:#90a4ae">Paste anything. V7 finds profits.</p></div>
 <div class="card">
-<p class="small">One trade per line: <b>Pair, WIN/LOSS, Profit</b><br>Example:<br>V75, WIN, 12<br>V75, LOSS, -8</p>
-<textarea id="history" rows="8" placeholder="V75, WIN, 12
-V75, LOSS, -8
-V75, LOSS, -10"></textarea>
+<p class="small"><b>EASIEST WAY — Do this on laptop:</b><br>1. MT5 → History → Look at <b>Profit</b> column only<br>2. Copy just the Profit numbers, one per line:<br><b>-0.70<br>-0.60<br>3.18<br>-0.50</b><br><br>Or paste full MT5 — V7 will try to find profits. Or type: V75, WIN, 12</p>
+<textarea id="history" rows="10" placeholder="-0.70
+-0.60
+3.18
+-0.50"></textarea>
 <label>Starting Balance ($)</label><input id="startBal" type="number" placeholder="e.g. 100">
 <button class="btn" onclick="checkHistory()">CHECK MY HISTORY →</button>
+<p id="debug" class="small"></p>
 </div>
 <div class="card" id="result"><h3 style="color:#00e676">V7 Partner — Your History Truth:</h3><div id="out"></div><div id="tableOut"></div></div>
 <script>
 function checkHistory(){
 var txt=document.getElementById('history').value.trim();
 document.getElementById('result').style.display='block';
-if(!txt){document.getElementById('out').innerHTML='⚠️ Paste trades first. Example: V75, WIN, 12';return}
-var lines=txt.split('\n'); var wins=0,losses=0,totalP=0,bigW=0,bigL=0,rows='',lastLoss=false,revenge=0,maxStreak=0,curStreak=0;
+document.getElementById('debug').innerHTML='';
+if(!txt){document.getElementById('out').innerHTML='⚠️ Paste something first.';return}
+var lines=txt.split('\n'); var trades=[];
 for(var i=0;i<lines.length;i++){
-var p=lines[i].split(','); if(p.length<3) continue;
-var pair=p[0].trim().toUpperCase(); var profit=parseFloat(p[2]); if(isNaN(profit)) continue;
-var isWin=profit>0;
-if(isWin){wins++; if(profit>bigW) bigW=profit; curStreak=0; lastLoss=false;}
-else{losses++; if(profit<bigL) bigL=profit; curStreak++; if(curStreak>maxStreak) maxStreak=curStreak; if(lastLoss) revenge++; lastLoss=true;}
-totalP+=profit;
-rows+='<tr><td>'+pair+'</td><td class="'+(isWin?'win':'loss')+'">'+(isWin?'WIN ✅':'LOSS ❌')+'</td><td>'+profit+'</td></tr>';
+var line=lines[i].trim(); if(!line) continue;
+// Mode 1: Simple V75, WIN, 12
+if(line.split(',').length>=3){
+var p=line.split(','); var profit=parseFloat(p[2]); if(!isNaN(profit)){trades.push({pair:p[0].trim().toUpperCase()||'TRADE',profit:profit}); continue;}
 }
-var total=wins+losses;
-if(total==0){document.getElementById('out').innerHTML='⚠️ Use format: V75, WIN, 12';return}
-var wr=Math.round(wins/total*100);
+// Mode 2: Just a number: -0.70 or 3.18
+if(/^[-+]?\d+(\.\d+)?$/.test(line)){
+trades.push({pair:'TRADE',profit:parseFloat(line)}); continue;
+}
+// Mode 3: Raw MT5 line with OUT - take LAST small number as profit
+var low=line.toLowerCase();
+if(low.includes('out') || low.includes('step') || low.includes('volatility') || low.includes('crash') || low.includes('boom')){
+var nums=line.match(/-?\d+\.\d+/g);
+if(nums){
+for(var k=nums.length-1;k>=0;k--){
+var v=parseFloat(nums[k]);
+// Profit is usually small: -100 to +100, and not a ticket (ticket is big integer, not decimal) and not balance
+if(Math.abs(v)<=1000 && Math.abs(v)>0.01){trades.push({pair:'MT5',profit:v}); break;}
+}
+}
+continue;
+}
+// Mode 4: Any line with a small decimal at end, e.g. "7313.5 ... 3.98" - take last number
+var nums2=line.match(/-?\d+\.\d+/g);
+if(nums2 && nums2.length>=2){
+var last=parseFloat(nums2[nums2.length-1]);
+if(Math.abs(last)<=100 && line.length>20){trades.push({pair:'MT5',profit:last});}
+}
+}
+document.getElementById('debug').innerHTML='V7 found '+trades.length+' trades in your paste. If 0, paste only Profit numbers.';
+if(trades.length==0){
+document.getElementById('out').innerHTML='⚠️ I found 0 trades.<br><br><b>Do this instead — 100% works:</b><br>1. In MT5, look at Profit column<br>2. Type ONLY profits, one per line, like:<br>-0.70<br>-0.60<br>3.18<br><br>Try that and click CHECK again.';
+document.getElementById('tableOut').innerHTML='';
+return;
+}
+var wins=0,losses=0,totalP=0,bigW=0,bigL=0,rows='',lastLoss=false,revenge=0,maxStreak=0,curStreak=0;
+for(var j=0;j<trades.length;j++){
+var t=trades[j]; var isWin=t.profit>0;
+if(isWin){wins++; if(t.profit>bigW) bigW=t.profit; curStreak=0; lastLoss=false;}
+else{losses++; if(t.profit<bigL) bigL=t.profit; curStreak++; if(curStreak>maxStreak) maxStreak=curStreak; if(lastLoss) revenge++; lastLoss=true;}
+totalP+=t.profit;
+rows+='<tr><td>'+t.pair+'</td><td class="'+(isWin?'win':'loss')+'">'+(isWin?'WIN ✅':'LOSS ❌')+'</td><td>'+t.profit.toFixed(2)+'</td></tr>';
+}
+var total=wins+losses; var wr=Math.round(wins/total*100);
+var startBal=parseFloat(document.getElementById('startBal').value)||0;
 var out=[];
-out.push('<b>Total:</b> '+total+' | <b>Wins:</b> '+wins+' | <b>Losses:</b> '+losses+' | <b>Win Rate:</b> '+wr+'% | <b>Total Profit:</b> $'+totalP.toFixed(2));
-out.push('<b>Biggest Win:</b> $'+bigW+' | <b>Biggest Loss:</b> $'+bigL+' | <b>Longest Losing Streak:</b> '+maxStreak);
+out.push('<b>Trades Found:</b> '+total+' | <b>Wins:</b> '+wins+' | <b>Losses:</b> '+losses+' | <b>Win Rate:</b> '+wr+'% | <b>Total Profit:</b> $'+totalP.toFixed(2));
+if(startBal>0) out.push('<b>Balance:</b> $'+startBal+' → $'+(startBal+totalP).toFixed(2));
+out.push('<b>Biggest Win:</b> $'+bigW.toFixed(2)+' | <b>Biggest Loss:</b> $'+bigL.toFixed(2)+' | <b>Longest Losing Streak:</b> '+maxStreak);
 if(revenge>=2) out.push('🔴 <b>REVENGE FOUND:</b> '+revenge+' times you lost then immediately lost again. Rule: 2 losses = STOP for day.');
 else if(maxStreak>=2) out.push('⚠️ <b>Losing Streak:</b> '+maxStreak+' in a row. Stop after 2 losses.');
-if(wr>=60 && totalP>0) out.push('✅ <b>Good trader:</b> '+wr+'% + profit. Keep it, do not increase lot.');
-else if(wr>=50 && totalP<=0) out.push('⚠️ <b>Win rate OK but losing money:</b> Your losses are bigger than wins. Check RR.');
-else if(wr<50) out.push('❌ <b>Pattern problem:</b> '+wr+'% win rate. Problem is discipline, not luck. Fix: 1 trade/day, RR 1:2 minimum, 2 losses = stop.');
-out.push('<br><b>Final Call:</b> History does not lie. Fix discipline first.');
+if(wr>=60 && totalP>0) out.push('✅ <b>Good trader:</b> '+wr+'% + profit. Keep it.');
+else if(wr>=50 && totalP<=0) out.push('⚠️ <b>Win rate OK but losing money:</b> Losses bigger than wins. Check RR.');
+else if(wr<50) out.push('❌ <b>Pattern problem:</b> '+wr+'% win rate. Problem is discipline, not luck. Fix: 1 trade/day, RR 1:2 min, 2 losses = stop.');
+out.push('<br><b>Final Call:</b> History does not lie.');
 document.getElementById('out').innerHTML=out.join('<br><br>');
-document.getElementById('tableOut').innerHTML='<table><tr><th>Pair</th><th>Result</th><th>Profit</th></tr>'+rows+'</table>';
+document.getElementById('tableOut').innerHTML='<table><tr><th>Pair</th><th>Result</th><th>Profit $</th></tr>'+rows+'</table>';
 }
 </script>
 </body>
