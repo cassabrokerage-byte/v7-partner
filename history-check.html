@@ -16,10 +16,10 @@ table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid
 </style>
 </head>
 <body>
-<div style="text-align:center"><a href="index.html">← Back</a><h1>Trade<span>Guide</span> History Check</h1><p style="color:#90a4ae">Paste Report + History. V7 finds Best Pair + Best Time.</p></div>
+<div style="text-align:center"><a href="index.html">← Back</a><h1>Trade<span>Guide</span> History Check</h1><p style="color:#90a4ae">Paste Report + Positions. V7 finds Best Pair + Best Time.</p></div>
 <div class="card">
-<p class="small"><b>FOR BEST PAIR + BEST TIME — Do this:</b><br>1. MT5 → History tab → Ctrl+A → Ctrl+C → Paste below<br>2. ALSO paste Report (Ctrl+A from Report) in same box<br>V7 will read both.<br><br><b>OR Simple:</b> V75, WIN, 12</p>
-<textarea id="history" rows="10" placeholder="Paste MT5 Report + History here..."></textarea>
+<p class="small"><b>HOW TO PASTE:</b><br><b>1. Report:</b> MT5 → History → Right-click → Save as Report → Open → Ctrl+A → Ctrl+C → Paste here<br><b>2. Positions:</b> MT5 → History → Positions tab → Ctrl+A → Ctrl+C → Paste here (with Profit column)<br>Paste both in same box. V7 reads both.</p>
+<textarea id="history" rows="10" placeholder="Paste MT5 Report + Positions here..."></textarea>
 <button class="btn" onclick="checkHistory()">CHECK MY HISTORY →</button>
 <button class="btn2" onclick="document.getElementById('history').value='';document.getElementById('result').style.display='none'">CLEAR</button>
 </div>
@@ -27,11 +27,15 @@ table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid
 <script>
 function getNum(txt,key){
 var i=txt.toLowerCase().indexOf(key.toLowerCase()); if(i<0) return null;
-var sub=txt.substring(i,i+160); var m=sub.match(/-?\d+(\.\d+)?/g); return m?m.map(Number):null;
+var sub=txt.substring(i,i+180); var m=sub.match(/-?\d+(\.\d+)?/g); return m?m.map(Number):null;
 }
 function bracketAmt(txt,key){
 var i=txt.toLowerCase().indexOf(key.toLowerCase()); if(i<0) return 0;
-var sub=txt.substring(i,i+160); var m=sub.match(/\(([^)]+)\)/); return m?parseFloat(m[1]):0;
+var sub=txt.substring(i,i+200);
+var all=sub.match(/\(([^)]+)\)/g); if(!all) return 0;
+var last=all[all.length-1];
+var v=parseFloat(last.replace(/[()]/g,''));
+return isNaN(v)?0:v;
 }
 function checkHistory(){
 var txt=document.getElementById('history').value.trim();
@@ -47,8 +51,8 @@ var awA=getNum(txt,'Average profit trade'); var alA=getNum(txt,'Average loss tra
 var mcW=getNum(txt,'Maximum consecutive wins'); var mcL=getNum(txt,'Maximum consecutive losses');
 var lw=lwA?lwA[0]:0; var ll=llA?llA[0]:0; var aw=awA?awA[0]:0; var al=alA?alA[0]:0;
 var mcWc=mcW?mcW[0]:0; var mcLc=mcL?mcL[0]:0;
-var mcWAmt=bracketAmt(txt,'Maximum consecutive wins'); if(mcWAmt==0) mcWAmt=bracketAmt(txt,'Maximal consecutive profit');
-var mcLAmt=bracketAmt(txt,'Maximum consecutive losses'); if(mcLAmt==0) mcLAmt=bracketAmt(txt,'Maximal consecutive loss');
+var mcWAmt=bracketAmt(txt,'Maximum consecutive wins'); if(!mcWAmt) mcWAmt=bracketAmt(txt,'Maximal consecutive profit');
+var mcLAmt=bracketAmt(txt,'Maximum consecutive losses'); if(!mcLAmt) mcLAmt=bracketAmt(txt,'Maximal consecutive loss');
 out.push('<b>✅ REPORT MODE:</b><br><b>Total:</b> '+total+' | <b>Wins:</b> '+wins+' | <b>Losses:</b> '+losses+' | <b>Win Rate:</b> '+wr+'%');
 out.push('<b>Largest Win:</b> $'+lw+' | <b>Largest Loss:</b> $'+ll+' | <b>Avg Win:</b> $'+aw+' | <b>Avg Loss:</b> $'+al);
 out.push('<b>Max Consecutive Wins:</b> '+mcWc+' (+$'+mcWAmt+') | <b>Max Consecutive Losses:</b> '+mcLc+' ($'+mcLAmt+')');
@@ -59,70 +63,57 @@ if(mcLc>=5) out.push('🔴 <b>REVENGE STREAK:</b> '+mcLc+' losses in a row ($'+m
 else if(mcLc>=3) out.push('⚠️ <b>Losing Streak:</b> '+mcLc+' in a row. Stop after 2.');
 if(Math.abs(ll)>lw) out.push('⚠️ <b>One Big Loss:</b> Largest Loss $'+ll+' > Largest Win $'+lw+'. One bad trade wipes 2+ wins.');
 }
-// BEST PAIR + BEST TIME - from History lines
-var pairStats={}; var hourStats={}; var foundHistory=false;
+// BEST PAIR + BEST TIME - Positions format: 2026.11.30 05:22:50 5232103303 XAGUSD.0 sell ... Profit at end
+var pairStats={}; var hourStats={}; var found=false;
 var lines=txt.split('\n');
 for(var i=0;i<lines.length;i++){
 var line=lines[i]; var llow=line.toLowerCase();
-if(!llow.includes(' out') && !llow.includes(' win') && !llow.includes(' loss')) continue;
-// Find pair
-var pair='';
-if(llow.includes('step index')) pair='STEP INDEX';
+var isPos = /^\d{4}\.\d{2}\.\d{2}/.test(line.trim()) && (llow.includes('xag')||llow.includes('xau')||llow.includes('volatility')||llow.includes('crash')||llow.includes('boom')||llow.includes('eurusd')||llow.includes('gbpusd')||llow.includes('btcusd')||llow.includes('nas100')||llow.includes('us30')||llow.includes('step'));
+var isSimple = line.split(',').length>=3;
+var pair='', profit=null, hour=null;
+if(isPos){
+if(llow.includes('xagusd')) pair='XAGUSD';
+else if(llow.includes('xauusd')) pair='XAUUSD';
 else if(llow.includes('volatility 75')) pair='V75';
 else if(llow.includes('volatility 100')) pair='V100';
 else if(llow.includes('volatility 50')) pair='V50';
-else if(llow.includes('volatility 10')) pair='V10';
+else if(llow.includes('step index')) pair='STEP INDEX';
 else if(llow.includes('crash 300')) pair='CRASH 300';
-else if(llow.includes('crash 500')) pair='CRASH 500';
 else if(llow.includes('boom 300')) pair='BOOM 300';
-else if(llow.includes('boom 500')) pair='BOOM 500';
 else if(llow.includes('eurusd')) pair='EURUSD';
 else if(llow.includes('gbpusd')) pair='GBPUSD';
-else if(llow.includes('xauusd')||llow.includes('gold')) pair='XAUUSD';
 else if(llow.includes('btcusd')) pair='BTCUSD';
 else if(llow.includes('nas100')) pair='NAS100';
 else if(llow.includes('us30')) pair='US30';
-// Find time hour: 2026.12.20 14:32 or 14:32:10
-var hourMatch=line.match(/(\d{1,2}):(\d{2})/);
-var hour=hourMatch?parseInt(hourMatch[1]):null;
-// Find profit: last small number on OUT line, ignore 0.00
-var nums=line.match(/-?\d+\.\d+/g);
-if(!nums) continue;
-var profit=null;
-for(var k=nums.length-1;k>=0;k--){var v=parseFloat(nums[k]); if(Math.abs(v)<=1000 && Math.abs(v)>0.01){profit=v; break;}}
-if(profit===null) continue;
-if(pair){foundHistory=true; if(!pairStats[pair]) pairStats[pair]={w:0,l:0,p:0,total:0}; pairStats[pair].total++; pairStats[pair].p+=profit; if(profit>0) pairStats[pair].w++; else pairStats[pair].l++;}
-if(hour!==null){foundHistory=true; var hKey=hour+':00'; if(!hourStats[hKey]) hourStats[hKey]={w:0,l:0,p:0,total:0}; hourStats[hKey].total++; hourStats[hKey].p+=profit; if(profit>0) hourStats[hKey].w++; else hourStats[hKey].l++;}
-// Simple format V75, WIN, 12 also has pair but no time - handled below
+var hm=line.match(/(\d{1,2}):(\d{2})/); if(hm) hour=parseInt(hm[1]);
+var parts=line.split(/\s+/); var last=parts[parts.length-1]; var pv=parseFloat(last);
+if(!isNaN(pv) && Math.abs(pv)>0.001) profit=pv;
+else {
+var nums=line.match(/-?\d+\.\d+/g); if(nums){var cand=parseFloat(nums[nums.length-1]); if(Math.abs(cand)>0.001) profit=cand;}
 }
-// Simple format fallback for pair
-if(!foundHistory){
-for(var s=0;s<lines.length;s++){
-var parts=lines[s].split(','); if(parts.length>=3){var pr=parseFloat(parts[2]); if(!isNaN(pr) && pr!==0){var pp=parts[0].trim().toUpperCase(); if(!pairStats[pp]) pairStats[pp]={w:0,l:0,p:0,total:0}; pairStats[pp].total++; pairStats[pp].p+=pr; if(pr>0) pairStats[pp].w++; else pairStats[pp].l++; foundHistory=true;}}
+if(pair && profit!==null){found=true; if(!pairStats[pair]) pairStats[pair]={w:0,l:0,p:0,total:0}; pairStats[pair].total++; pairStats[pair].p+=profit; if(profit>0) pairStats[pair].w++; else pairStats[pair].l++;
+if(hour!==null){var hk=hour+':00'; if(!hourStats[hk]) hourStats[hk]={w:0,l:0,p:0,total:0}; hourStats[hk].total++; hourStats[hk].p+=profit; if(profit>0) hourStats[hk].w++; else hourStats[hk].l++;}}
+}
+else if(isSimple){
+var p2=line.split(','); var pr2=parseFloat(p2[2]); if(!isNaN(pr2) && pr2!==0){var pp=p2[0].trim().toUpperCase(); if(!pairStats[pp]) pairStats[pp]={w:0,l:0,p:0,total:0}; pairStats[pp].total++; pairStats[pp].p+=pr2; if(pr2>0) pairStats[pp].w++; else pairStats[pp].l++; found=true;}
 }
 }
-if(foundHistory){
+if(found){
 out.push('<br><b>--- BEST PAIR + BEST TIME ---</b>');
-var bestPair='', bestPairProfit=-999999, worstPair='', worstPairProfit=999999, rows='';
-for(var p in pairStats){
-var st=pairStats[p]; var wrp=st.total>0?Math.round(st.w/st.total*100):0;
-rows+='<tr><td>'+p+'</td><td>'+st.total+'</td><td>'+wrp+'%</td><td>$'+st.p.toFixed(2)+'</td></tr>';
-if(st.p>bestPairProfit){bestPairProfit=st.p; bestPair=p;}
-if(st.p<worstPairProfit){worstPairProfit=st.p; worstPair=p;}
-}
-if(bestPair) out.push('🏆 <b>BEST PAIR:</b> '+bestPair+' — Total Profit $'+bestPairProfit.toFixed(2)+' — This is YOUR strategy. Focus here. Trade this pair more, others less.');
-if(worstPair && worstPair!==bestPair) out.push('❌ <b>WORST PAIR:</b> '+worstPair+' — Total $'+worstPairProfit.toFixed(2)+' — STOP this pair for 1 week. It is stealing your profit.');
-var bestHour='', bestHourProfit=-999999, worstHour='', worstHourProfit=999999;
-for(var h in hourStats){var hs=hourStats[h]; if(hs.total>=2){if(hs.p>bestHourProfit){bestHourProfit=hs.p; bestHour=h;} if(hs.p<worstHourProfit){worstHourProfit=hs.p; worstHour=h;}}}
-if(bestHour) out.push('⏰ <b>BEST TIME:</b> '+bestHour+' — Profit $'+bestHourProfit.toFixed(2)+' — Your brain works best at this hour. Trade more here.');
-if(worstHour) out.push('🌙 <b>WORST TIME:</b> '+worstHour+' — Profit $'+worstHourProfit.toFixed(2)+' — You lose at this hour. STOP trading at this time. You are tired / revenge / FOMO.');
+var bestPair='', bestP=-999999, worstPair='', worstP=999999, rows='';
+for(var p in pairStats){var st=pairStats[p]; var wrp=st.total>0?Math.round(st.w/st.total*100):0; rows+='<tr><td>'+p+'</td><td>'+st.total+'</td><td>'+wrp+'%</td><td>$'+st.p.toFixed(2)+'</td></tr>'; if(st.p>bestP){bestP=st.p; bestPair=p;} if(st.p<worstP){worstP=st.p; worstPair=p;}}
+if(bestPair) out.push('🏆 <b>BEST PAIR:</b> '+bestPair+' — Total $'+bestP.toFixed(2)+' — Focus here. This is YOUR strategy.');
+if(worstPair && worstPair!==bestPair) out.push('❌ <b>WORST PAIR:</b> '+worstPair+' — Total $'+worstP.toFixed(2)+' — STOP this pair for 1 week.');
+var bestHour='', bestHP=-999999, worstHour='', worstHP=999999;
+for(var h in hourStats){var hs=hourStats[h]; if(hs.total>=2){if(hs.p>bestHP){bestHP=hs.p; bestHour=h;} if(hs.p<worstHP){worstHP=hs.p; worstHour=h;}}}
+if(bestHour) out.push('⏰ <b>BEST TIME:</b> '+bestHour+' — Profit $'+bestHP.toFixed(2)+' — Trade more here.');
+if(worstHour) out.push('🌙 <b>WORST TIME:</b> '+worstHour+' — Profit $'+worstHP.toFixed(2)+' — STOP trading at this time. Tired / revenge / FOMO.');
 out.push('<table><tr><th>Pair</th><th>Trades</th><th>Win %</th><th>Profit</th></tr>'+rows+'</table>');
-if(!hasReport) out.push('<br><b>Tip:</b> Paste MT5 Report too for Win Rate + Streak analysis.');
 } else if(!hasReport){
-out.push('⚠️ I found no Report and no History lines with pair/time.<br><br><b>To get Best Pair + Best Time:</b><br>MT5 → History tab → Ctrl+A → Ctrl+C → Paste here (with time + pair).');
+out.push('⚠️ No Report and no Positions lines found.<br><br><b>To get Best Pair + Best Time:</b> MT5 → Positions tab → Ctrl+A → Ctrl+C → Paste here (must include Profit column at end).');
 }
-if(out.length==0) out.push('⚠️ Paste Report or History. See instructions above.');
-out.push('<br><b>Final Call:</b> Trade your BEST pair at your BEST time. Stop WORST pair at WORST time. That alone can turn you profitable.');
+if(out.length==0) out.push('⚠️ Paste Report or Positions. See instructions above.');
+out.push('<br><b>Final Call:</b> Trade BEST pair at BEST time. Stop WORST pair at WORST time.');
 document.getElementById('out').innerHTML=out.join('<br><br>');
 document.getElementById('tableOut').innerHTML='';
 }
