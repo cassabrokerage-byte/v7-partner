@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeGuide - Trade Check | V7 Triple-Check</title>
+<style>
+body{font-family:Arial;background:#0a0f1e;color:#fff;margin:0;padding:20px}
+h1 span{color:#00e676}.card{background:#13203a;padding:18px;border-radius:14px;max-width:600px;margin:12px auto}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none;background:#0a0f1e;color:#fff;box-sizing:border-box}
+label{font-size:13px;color:#90a4ae}.btn{background:#00e676;color:#000;padding:14px;border:none;border-radius:30px;width:100%;font-weight:bold;font-size:16px}
+#result{display:none}.pass{color:#00e676}.fail{color:#ff5252}a{color:#90a4ae;text-decoration:none}
+</style>
+</head>
+<body>
+<div style="text-align:center"><a href="index.html">← Back</a><h1>Trade<span>Guide</span> Trade Check</h1><p style="color:#90a4ae">Powered by V7 Triple-Check • Check BEFORE you risk money</p></div>
+<div class="card">
+<label>Pair</label><select id="pair"><option>XAUUSD</option><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>BTCUSD</option><option>NAS100</option></select>
+<label>Direction</label><select id="dir"><option>BUY</option><option>SELL</option></select>
+<label>Entry Price</label><input id="entry" type="number" placeholder="e.g. 2650.00">
+<label>Stop Loss</label><input id="sl" type="number" placeholder="e.g. 2640.00">
+<label>Take Profit</label><input id="tp" type="number" placeholder="e.g. 2680.00">
+<label>Risk % of Account (max 2%)</label><input id="risk" type="number" placeholder="e.g. 1">
+<label>Why this trade? (Strategy)</label><textarea id="why" placeholder="e.g. Breakout + retest on H1, London session..."></textarea>
+<label>Did you check HTF trend?</label><select id="htf"><option value="yes">Yes - I checked</option><option value="no">No</option></select>
+<button class="btn" onclick="check()">CHECK MY TRADE</button>
+</div>
+<div class="card" id="result"><h2 id="verdict"></h2><p id="details"></p><p id="score"></p><p style="color:#90a4ae">V7 Rule: No Plan = No Trade. If FAIL, do NOT take trade. Fix it first.</p></div>
+<script>
+function check(){
+var e=parseFloat(document.getElementById('entry').value),sl=parseFloat(document.getElementById('sl').value),tp=parseFloat(document.getElementById('tp').value),risk=parseFloat(document.getElementById('risk').value),why=document.getElementById('why').value,htf=document.getElementById('htf').value,dir=document.getElementById('dir').value;
+var rr=0; if(dir=='BUY'){rr=(tp-e)/(e-sl)}else{rr=(e-tp)/(sl-e)};
+var issues=[];
+if(isNaN(rr)||rr<1.5) issues.push('RR too low: '+(isNaN(rr)?'0':rr.toFixed(2))+' - Need at least 1:1.5');
+if(risk>2) issues.push('Risk too high: '+risk+'% - Max 2%');
+if(!why||why.length<15) issues.push('No clear strategy - Write WHY');
+if(htf=='no') issues.push('HTF trend not checked');
+var r=document.getElementById('result'); r.style.display='block';
+if(issues.length==0){document.getElementById('verdict').innerHTML='<span class="pass">✅ PASS - You Can Trade</span>';document.getElementById('details').innerHTML='RR: 1:'+rr.toFixed(2)+' | Risk: '+risk+'% | Strategy clear | HTF checked';}
+else{document.getElementById('verdict').innerHTML='<span class="fail">❌ FIX - Do NOT Trade Yet</span>';document.getElementById('details').innerHTML=issues.join('<br>')+'<br><br>RR: 1:'+(isNaN(rr)?'0':rr.toFixed(2));}
+document.getElementById('score').innerHTML='TradeGuide V7 Score: '+(issues.length==0?'100/100 - Disciplined':'Fix '+issues.length+' issue(s) first');
+}
+</script>
+</body>
+</html>
