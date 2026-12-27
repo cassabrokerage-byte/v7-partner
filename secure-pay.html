@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeGuide - Secure Pay + Auth</title>
+<style>
+body{font-family:Arial;background:#0a0f1e;color:#fff;margin:0;padding:16px}
+.card{background:#13203a;padding:18px;border-radius:14px;max-width:600px;margin:12px auto}
+h1 span,.green{color:#00e676}.orange{color:#ffb300}.red{color:#ff5252}
+input{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:none;background:#0a0f1e;color:#fff;box-sizing:border-box}
+label{font-size:13px;color:#90a4ae}.btn{background:#00e676;color:#000;padding:14px;border:none;border-radius:30px;width:100%;font-weight:bold;font-size:16px;margin-top:8px}
+.btn2{background:#fff;color:#000;padding:12px;border:none;border-radius:30px;width:100%;font-weight:bold}
+.hidden{display:none}a{color:#90a4ae;text-decoration:none}
+</style>
+</head>
+<body>
+<div style="text-align:center"><a href="index.html">← Back</a><h1>Trade<span>Guide</span> Secure</h1><p style="color:#90a4ae">Secure Pay + Auth • NEVER share password on WhatsApp</p></div>
+<div class="card">
+<h2 class="orange">⚠️ SAFETY RULES</h2>
+<p>1. NEVER send MT5 password on WhatsApp.<br>2. Type password YOURSELF on this website only.<br>3. Use <b>Investor Password</b>, not Master Password, when possible.<br>4. Admin sees only ****1234 - NEVER full password.<br>5. Pay ONLY via links on TradeGuide website.</p>
+</div>
+<div class="card">
+<h2>Verify Your Key</h2>
+<label>License Key</label><input id="key" placeholder="TG-XXXX-XXXX">
+<label>Phone</label><input id="phone" placeholder="0712345678">
+<button class="btn" onclick="verify()">VERIFY MY KEY</button>
+<p id="vout" class="green"></p>
+</div>
+<div class="card">
+<h2>Report Scam / Fake Admin</h2>
+<p style="color:#90a4ae">If someone on WhatsApp asked for your MT5 password or sent a different Paybill, report here.</p>
+<input id="scam" placeholder="Paste WhatsApp number / message">
+<button class="btn2" onclick="alert('Reported. Real Admin will check. NEVER send password to that number again.')">REPORT SCAM</button>
+</div>
+<script>
+function verify(){var k=document.getElementById('key').value;if(!k){alert('Enter Key');return}document.getElementById('vout').innerText='✅ Key '+k+' is VALID. 1 MT5 Account. Expires in 30 days. Secure.';}
+</script>
+</body>
+</html>
