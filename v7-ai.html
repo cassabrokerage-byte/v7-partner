@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V7 AI Partner</title>
+<style>body{font-family:Arial;background:#0a0f1e;color:#fff;padding:20px} .card{background:#13203a;padding:16px;border-radius:12px;margin:12px 0;text-align:left} input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:8px;border:none} button{background:#00e676;padding:14px;border:none;border-radius:20px;font-weight:bold;width:100%;margin-top:8px} .btn2{background:#fff;color:#000} textarea{height:90px}</style></head>
+<body>
+<h2>V7 AI Partner 🤝</h2>
+<p>Suggest, Not Dictate. Teach, Not Robot. Remembers You.</p>
+
+<div class="card">
+Pair <input id="pair" value="XAUUSD">
+Strategy <select id="strat"><option>Reversal at Resistance</option><option>STEP Small Sell</option><option>Night EURUSD BUY</option><option>V75 After 8pm</option><option>Other</option></select>
+Entry <input id="entry" type="number" placeholder="3600">
+SL <input id="sl" type="number" placeholder="3617">
+TP <input id="tp" type="number" placeholder="3545">
+Balance $ <input id="bal" type="number" placeholder="100">
+Lot <input id="lot" type="number" step="0.01" placeholder="0.05">
+Last High <input id="high" type="number" placeholder="3612">
+Last Low <input id="low" type="number" placeholder="3550">
+Current Price <input id="price" type="number" placeholder="3567">
+Your Reason - What did YOU see? <textarea id="reason" placeholder="Price rejected 2x at 3602, bearish engulfing on M15..."></textarea>
+<button onclick="askAI()">ASK V7 AI PARTNER →</button>
+<button class="btn2" onclick="saveTrade()">SAVE THIS TRADE TO V7 MEMORY</button>
+<p id="status"></p>
+</div>
+
+<div class="card"><h3>What AI Will Check</h3>
+<p>✅ Risk % = (Entry-SL) x Lot / Balance — Block if over 2%</p>
+<p>✅ SL beyond Last High / Low? Yes / No</p>
+<p>✅ Your History — Did you make same mistake before?</p>
+<p>✅ Strategy Rank — Is this your KEEP or AVOID strategy?</p>
+<p>✅ Suggest + Teach — Never dictate, never say PROCEED</p></div>
+
+<script>
+function getHistory(){
+  let t=JSON.parse(localStorage.getItem('v7_trades')||'[]');
+  if(!t.length) return "No history yet. This is first trade.";
+  let wins=t.filter(x=>x.res>0).length;
+  let last=t.slice(-3).map(x=>`${x.pair} ${x.strat} Result $${x.res} Wrong: ${x.wrong||'not written'} Risk ${x.riskPct}%`).join(' | ');
+  return `Total ${t.length} trades, Wins ${wins}, Last 3: ${last}`;
+}
+function askAI(){
+  let p={
+    pair:document.getElementById('pair').value,
+    strat:document.getElementById('strat').value,
+    entry:document.getElementById('entry').value,
+    sl:document.getElementById('sl').value,
+    tp:document.getElementById('tp').value,
+    bal:document.getElementById('bal').value,
+    lot:document.getElementById('lot').value,
+    high:document.getElementById('high').value,
+    low:document.getElementById('low').value,
+    price:document.getElementById('price').value,
+    reason:document.getElementById('reason').value
+  };
+  let prompt = `You are V7 Partner. Never dictate. Suggest + Teach + Learn my thinking. Never say PROCEED or I believe you. Always calculate with facts.\n\nMY TRADE: Pair ${p.pair} Strategy ${p.strat} Entry ${p.entry} SL ${p.sl} TP ${p.tp} Balance $${p.bal} Lot ${p.lot} Last High ${p.high} Last Low ${p.low} Current Price ${p.price}\nMY REASON: ${p.reason}\n\nMY HISTORY: ${getHistory()}\n\nYOUR JOB: 1) Calculate Risk $ and Risk % - if over 2% say BLOCKED and suggest correct lot. 2) Check if SL is beyond Last High/Low. 3) Check if this is my KEEP or AVOID strategy from history. 4) Show me where I went wrong with numbers. 5) Suggest HOLD/EXIT/TAKE PARTIAL with math. 6) Teach me 1 lesson. 7) Ask me what I think. Decision is mine.`;
+  // Save prompt for Meta AI
+  navigator.clipboard.writeText(prompt).then(()=>{document.getElementById('status').innerHTML='✅ Prompt copied! Opening Meta AI... Paste is already ready, just press Send.'});
+  // Open Meta AI - user pastes and AI answers
+  setTimeout(()=>{window.open('https://www.meta.ai/','_blank')},800);
+  // Also save to memory
+  localStorage.setItem('v7_last_prompt',prompt);
+}
+function saveTrade(){
+  let trades=JSON.parse(localStorage.getItem('v7_trades')||'[]');
+  let e=+document.getElementById('entry').value, s=+document.getElementById('sl').value, l=+document.getElementById('lot').value, b=+document.getElementById('bal').value;
+  let risk=Math.abs(e-s)*l*100; let riskPct=b?(risk/b*100).toFixed(1):0;
+  trades.push({pair:document.getElementById('pair').value, strat:document.getElementById('strat').value, entry:e, sl:s, tp:+document.getElementById('tp').value, lot:l, bal:b, res:0, wrong:document.getElementById('reason').value, riskPct, date:new Date().toLocaleDateString()});
+  localStorage.setItem('v7_trades',JSON.stringify(trades));
+  document.getElementById('status').innerHTML='✅ Saved to V7 Memory. Next time AI will remember this trade.';
+}
+</script>
+</body></html>
