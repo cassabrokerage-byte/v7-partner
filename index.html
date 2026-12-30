@@ -28,9 +28,9 @@ h1 span{color:#00e676} .badge{background:#00e676;color:#000;padding:4px 10px;bor
 <button onclick="showTab('autopsy')">🔍 AUTOPSY</button>
 </div>
 
-<!-- TAB 1: AI PARTNER + TRADE CHECK IN ONE -->
+<!-- TAB 1: AI PARTNER -->
 <div id="tab-trade" class="card">
-<h3>🤝 V7 AI Partner — Check One Trade</h3>
+<h3>🤝 V7 AI Partner — Input + Ask / Argue</h3>
 <p>Suggest, Not Dictate. Teach, Not Robot. Remembers You.</p>
 Pair <input id="pair" value="XAUUSD">
 Strategy <select id="strat"><option>Reversal at Resistance</option><option>STEP Small Sell</option><option>Night EURUSD BUY</option><option>V75 After 8pm</option><option>Other</option></select>
@@ -47,13 +47,20 @@ Your Reason - What did YOU see? <textarea id="reason" placeholder="Price rejecte
 <button class="btnAI" onclick="askAI()">ASK V7 AI PARTNER →</button>
 <button onclick="saveTrade(0)">SAVE TO MEMORY (Before Result)</button>
 <p id="status"></p>
-<p><b>What AI Checks:</b> ✅ Risk % ✅ SL beyond High/Low ✅ Your History ✅ KEEP vs AVOID Strategy ✅ Suggest + Teach</p>
+<p><b>To Argue:</b> After AI answers in Meta AI, reply: "My SL is tight because..." or "Price now is 3567, HOLD or EXIT?" — AI will argue back with numbers.</p>
 </div>
 
-<!-- TAB 2: HISTORY REPORT - SAME MEMORY -->
+<!-- TAB 2: HISTORY + PASTE -->
 <div id="tab-history" class="card" style="display:none">
 <h3>📊 History Report — Same Memory As AI</h3>
-<p>AI uses this history. No separate memory. One memory for all.</p>
+<p>AI uses this history. One memory for all.</p>
+<h4>📋 PASTE YOUR MT5 HISTORY HERE (All Trades At Once)</h4>
+<p style="font-size:13px;color:#b0bec5">Format, one per line:<br><b>Pair, Strategy, Result $, What went wrong</b><br>Example: XAUUSD, Reversal at Resistance, 165, Lot too big</p>
+<textarea id="pasteHistory" placeholder="Paste like this, one per line:&#10;XAUUSD, Reversal at Resistance, 165, Lot too big&#10;STEP, STEP Small Sell, 1.25, Good trade&#10;EURUSD, Night EURUSD BUY, -45, Traded at night" style="height:120px"></textarea>
+<button onclick="pasteAll()" style="background:#7c4dff;color:#fff">PASTE ALL → ADD TO MEMORY</button>
+<p id="pasteStatus"></p>
+<hr>
+<h4>Or Add One Trade Manually</h4>
 Result $ After Close <input id="res" type="number" placeholder="165 or -85">
 What went wrong? <textarea id="wrong" placeholder="Lot too big, I moved SL, revenge trade..."></textarea>
 <button onclick="saveTrade(1)">SAVE RESULT TO SAME MEMORY</button>
@@ -61,9 +68,9 @@ What went wrong? <textarea id="wrong" placeholder="Lot too big, I moved SL, reve
 <button class="btnRed" onclick="clearAll()">Clear History</button>
 </div>
 
-<!-- TAB 3: AUTOPSY + STRATEGY LOCK - SAME MEMORY -->
+<!-- TAB 3: AUTOPSY -->
 <div id="tab-autopsy" class="card" style="display:none">
-<h3>🔍 Autopsy + Strategy Lock</h3>
+<h3>🔍 Autopsy + Strategy Lock — Full Report</h3>
 <p>AI + History together tell you: Where you went wrong, Best strategy, Which to avoid.</p>
 <div id="autopsyBox"></div>
 <button class="btn2" onclick="showTab('trade')">BACK TO AI PARTNER →</button>
@@ -110,13 +117,27 @@ function saveTrade(withResult){
   document.getElementById('status').innerHTML='✅ Saved to ONE memory. AI + History + Autopsy will all see it.';
   render();
 }
+function pasteAll(){
+  let text=document.getElementById('pasteHistory').value.trim();
+  if(!text){alert('Paste first'); return;}
+  let lines=text.split('\n'); let added=0;
+  lines.forEach(line=>{
+    let parts=line.split(',');
+    if(parts.length<3) return;
+    trades.push({pair:parts[0].trim(), strat:parts[1].trim(), entry:0, sl:0, tp:0, lot:0, bal:100, res:parseFloat(parts[2])||0, wrong:parts[3]?parts[3].trim():'', riskPct:0, date:new Date().toLocaleDateString()});
+    added++;
+  });
+  localStorage.setItem('v7_trades',JSON.stringify(trades));
+  document.getElementById('pasteStatus').innerHTML='✅ Added '+added+' trades to ONE memory. Go to AUTOPSY tab now for Full Report.';
+  render();
+}
 function render(){
-  if(!trades.length){document.getElementById('report').innerHTML='<p>No trades yet. Log 3 trades.</p>'; document.getElementById('autopsyBox').innerHTML='<p>No trades yet.</p>'; return;}
+  if(!trades.length){document.getElementById('report').innerHTML='<p>No trades yet. Paste 3 trades above.</p>'; document.getElementById('autopsyBox').innerHTML='<p>No trades yet. Paste in HISTORY tab first.</p>'; return;}
   let wins=trades.filter(t=>t.res>0), total=trades.reduce((a,t)=>a+t.res,0), bigLot=trades.filter(t=>t.riskPct>2);
   let byStrat={}; trades.forEach(t=>{byStrat[t.strat]=byStrat[t.strat]||{n:0,w:0,pl:0}; byStrat[t.strat].n++; if(t.res>0)byStrat[t.strat].w++; byStrat[t.strat].pl+=t.res;});
   let stratHtml=Object.entries(byStrat).map(([k,v])=>{let wr=(v.w/v.n*100).toFixed(0); let verdict=wr>=60?'KEEP + MAKE STRONGER':wr>=40?'KEEP - HALF LOT':'AVOID'; return `<p><b>${k}</b> — ${v.n} trades, ${wr}% win, $${v.pl.toFixed(2)} — <b>${verdict}</b></p>`}).join('');
-  document.getElementById('report').innerHTML=`<p>Total: ${trades.length} | Wins: ${wins.length} | Net: $${total.toFixed(2)} | Win Rate: ${(wins.length/trades.length*100).toFixed(0)}%</p>${bigLot.length?`<p class=red>⚠️ LOT MISTAKE: ${bigLot.length} trades over 2% risk. Biggest killer.</p>`:`<p class=green>✅ Lot good.</p>`}<h4>Strategies Ranked</h4>${stratHtml}<h4>Last 5 - Your Words</h4>${trades.slice(-5).reverse().map(t=>`<p>${t.date} ${t.pair} ${t.strat} $${t.res} Wrong: ${t.wrong||''} Risk ${t.riskPct}%</p>`).join('')}`;
-  document.getElementById('autopsyBox').innerHTML=`<p><b>Where You Went Wrong:</b> ${bigLot.length?`Lot size — ${bigLot.length} trades over 2%. You were right on direction but lot too big to survive wick.`:`Not lot. Check timing / revenge.`}</p><h4>All Strategies</h4>${stratHtml}<p><b>1 Fix For Next Week:</b> ${bigLot.length?'Use 0.01 for $100, max 2% risk.':'No trades after 8pm Kenya.'}</p>`;
+  document.getElementById('report').innerHTML=`<p>Total: ${trades.length} | Wins: ${wins.length} | Net: $${total.toFixed(2)} | Win Rate: ${(wins.length/trades.length*100).toFixed(0)}%</p>${bigLot.length?`<p class=red>⚠️ LOT MISTAKE: ${bigLot.length} trades over 2% risk.</p>`:`<p class=green>✅ Lot good.</p>`}<h4>Strategies Ranked</h4>${stratHtml}<h4>Last 5 - Your Words</h4>${trades.slice(-5).reverse().map(t=>`<p>${t.date} ${t.pair} ${t.strat} $${t.res} Wrong: ${t.wrong||''} Risk ${t.riskPct}%</p>`).join('')}`;
+  document.getElementById('autopsyBox').innerHTML=`<p><b>Where You Went Wrong:</b> ${bigLot.length?`Lot size — ${bigLot.length} trades over 2%. You were right on direction but lot too big to survive wick.`:`Not lot. Check timing / revenge.`}</p><h4>All Strategies - KEEP vs AVOID</h4>${stratHtml}<p><b>1 Fix For Next Week:</b> ${bigLot.length?'Use 0.01 for $100, max 2% risk.':'No trades after 8pm Kenya.'}</p><p><b>Full Report:</b> Total ${trades.length} trades, Net $${total.toFixed(2)}, Win ${(wins.length/trades.length*100).toFixed(0)}%</p>`;
 }
 function clearAll(){if(confirm('Clear ONE memory?')){localStorage.removeItem('v7_trades'); trades=[]; render();}}
 render(); calc();
