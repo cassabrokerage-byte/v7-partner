@@ -17,7 +17,7 @@ img.preview{width:100%;border-radius:10px;margin:8px 0;border:2px solid #00e676}
 </style>
 </head>
 <body>
-<p><span class="badge">LIVE • V7 PARTNER • AI + SCREENSHOT • ONE PAGE</span></p>
+<p><span class="badge">LIVE • V7 PARTNER • LEAST LOT 0.01 • ONE PAGE</span></p>
 <h1>Trade<span>Guide</span> V7</h1>
 <p>Your Trading Partner, Not A Dictator.<br>Protect Capital First. Profit Second.</p>
 <div class="tab">
@@ -31,7 +31,6 @@ img.preview{width:100%;border-radius:10px;margin:8px 0;border:2px solid #00e676}
 <h3>🤝 V7 AI Partner — Input + Screenshot</h3>
 <div class="uploadBox">
 <h4>📸 1. UPLOAD SCREENSHOT — Mark ENTRY, SL, TP On Chart</h4>
-<p style="font-size:13px;color:#b0bec5">Take screenshot in MT5 / TradingView → Mark ENTRY / SL / TP → Upload here. No screenshot = AI is blind.</p>
 <input type="file" id="shotInput" accept="image/*" onchange="uploadShot(event)">
 <img id="shotPreview" class="preview" style="display:none">
 <p id="shotStatus"></p>
@@ -57,7 +56,7 @@ Your Reason <textarea id="reason" placeholder="Price rejected 2x at 3602, bearis
 <div id="tab-ask" class="card" style="display:none">
 <h3>💬 Ask / Argue / Learn</h3>
 <div id="shotMini"></div>
-<div id="chatBox" class="chat"><div class="msg ai"><b>V7:</b> Upload screenshot in AI PARTNER first, then ask me. Example: "See my screenshot, is my resistance real?"</div></div>
+<div id="chatBox" class="chat"><div class="msg ai"><b>V7:</b> Upload screenshot in AI PARTNER first, then ask me.</div></div>
 <input id="askInput" placeholder="Type: See screenshot, is resistance real? / I disagree...">
 <button class="btnAI" onclick="askArgue()">SEND → ARGUE WITH V7</button>
 <button class="btn2" onclick="learnThinking()">SAVE MY THINKING → V7 LEARNS ME</button>
@@ -97,15 +96,13 @@ function showTab(t){
   if(t!='trade'&&t!='ask') render();
 }
 function uploadShot(e){
-  let file=e.target.files[0];
-  if(!file) return;
+  let file=e.target.files[0]; if(!file) return;
   let reader=new FileReader();
   reader.onload=function(ev){
     currentShot=ev.target.result;
-    // Compress: keep small so phone memory doesn't blow - store only last screenshot
-    try{ localStorage.setItem('v7_last_shot',currentShot); }catch(err){ alert('Screenshot too big, V7 kept preview only, not saved. Use smaller screenshot.'); }
+    try{ localStorage.setItem('v7_last_shot',currentShot); }catch(err){ alert('Screenshot too big, preview only.'); }
     let img=document.getElementById('shotPreview'); img.src=currentShot; img.style.display='block';
-    document.getElementById('shotStatus').innerHTML='✅ Screenshot uploaded. V7 can now see your chart. Mark ENTRY/SL/TP visible? If not, re-upload with marks.';
+    document.getElementById('shotStatus').innerHTML='✅ Screenshot uploaded. V7 can now see your chart.';
     showMiniShot();
   };
   reader.readAsDataURL(file);
@@ -113,16 +110,41 @@ function uploadShot(e){
 function clearShot(){ currentShot=''; localStorage.removeItem('v7_last_shot'); document.getElementById('shotPreview').style.display='none'; document.getElementById('shotInput').value=''; document.getElementById('shotStatus').innerHTML='Screenshot removed.'; }
 function showMiniShot(){
   if(currentShot) document.getElementById('shotMini').innerHTML='<p><b>📸 Your Uploaded Chart:</b></p><img src="'+currentShot+'" style="width:100%;border-radius:10px;border:2px solid #7c4dff">';
-  else document.getElementById('shotMini').innerHTML='<p style="color:#ffab00">⚠️ No screenshot uploaded yet. Go to AI PARTNER → Upload Screenshot. AI is blind without chart.</p>';
+  else document.getElementById('shotMini').innerHTML='<p style="color:#ffab00">⚠️ No screenshot yet. Go to AI PARTNER → Upload Screenshot.</p>';
 }
-function showShotHistory(){
-  if(currentShot) document.getElementById('shotHistory').innerHTML='<h4>📸 Last Screenshot</h4><img src="'+currentShot+'" style="width:100%;border-radius:10px">';
+function showShotHistory(){ if(currentShot) document.getElementById('shotHistory').innerHTML='<h4>📸 Last Screenshot</h4><img src="'+currentShot+'" style="width:100%;border-radius:10px">'; }
+// FIXED: Least Lot 0.01 + SL 5 points rule
+function lotAdvice(e,s,l,b){
+  let dist=Math.abs(e-s);
+  let risk=dist*l*100, pct=b?(risk/b*100):0;
+  let maxRisk=b*0.02;
+  let correctLot=dist? (maxRisk/(dist*100)) : 0;
+  let minLot=0.01;
+  let minRisk=dist*minLot*100, minPct=b?(minRisk/b*100):0;
+  let msg='';
+  if(correctLot < minLot){
+    msg=`<b>LEAST LOT CHECK:</b> Math says correct lot = ${correctLot.toFixed(3)} — but MT5 least lot is <b>0.01</b>. Even least lot 0.01 risks <b>$${minRisk.toFixed(2)} = ${minPct.toFixed(1)}%</b> — TOO BIG for $${b}. <b>❌ BLOCKED — DON'T TRADE ${document.getElementById('pair').value} with $${b}.</b> Options: 1) Trade STEP 0.01 (small moves), 2) Deposit to $${Math.ceil(dist*100*minLot/0.02)} to trade this SL safely, 3) Wait for tighter setup.`;
+  } else {
+    msg=`<b>LEAST LOT CHECK:</b> Correct lot = <b>${correctLot.toFixed(2)}</b> (min 0.01 OK). Your lot ${l} risks $${risk.toFixed(2)} = ${pct.toFixed(1)}%. ${pct<=2?'✅ OK':'❌ TOO BIG — Use '+correctLot.toFixed(2)+' or less.'}`;
+  }
+  return {risk,pct,correctLot,msg,minRisk,minPct};
+}
+function slAdvice(entry,sl,high,low,pair){
+  let gap = sl-high;
+  if(pair=='XAUUSD'||pair=='XAGUSD'){
+    if(gap<0) return `⚠️ SL ${sl} is BELOW Last High ${high}. Wick will hit you. Move SL to ${(high+5).toFixed(2)}.`;
+    if(gap<5) return `❌ SL ${sl} is only ${gap.toFixed(1)} points above Last High ${high}. TOO TIGHT — wick will hit you. Move SL to ${(high+5).toFixed(2)} (5 points buffer).`;
+    return `✅ SL ${sl} is ${gap.toFixed(1)} points above Last High ${high}. Good, beyond wick.`;
+  }
+  return `SL ${sl} vs High ${high} / Low ${low}. Check beyond zone.`;
 }
 function calc(){
   let e=+document.getElementById('entry').value,s=+document.getElementById('sl').value,tp=+document.getElementById('tp').value,l=+document.getElementById('lot').value,b=+document.getElementById('bal').value;
   if(!e||!s||!l||!b) return;
-  let risk=Math.abs(e-s)*l*100, pct=(risk/b*100).toFixed(1), rr=Math.abs(tp-e)/Math.abs(e-s);
-  document.getElementById('calc').innerHTML=`<b>V7 Instant Check:</b> Risk $${risk.toFixed(2)} = ${pct}% — ${pct<=2?'✅':'❌ BLOCKED'} Max 2% = $${(b*0.02).toFixed(2)} | RR 1:${rr?rr.toFixed(2):'—'} | Correct Lot: ${(b*0.02/(Math.abs(e-s)*100)).toFixed(2)}`;
+  let la=lotAdvice(e,s,l,b);
+  let sla=slAdvice(e,s,+document.getElementById('high').value,+document.getElementById('low').value,document.getElementById('pair').value);
+  let rr=Math.abs(tp-e)/Math.abs(e-s);
+  document.getElementById('calc').innerHTML=`<b>V7 Instant Check:</b><br>${sla}<br><br>${la.msg}<br><br>RR 1:${rr?rr.toFixed(2):'—'} | Your Risk $${la.risk.toFixed(2)} = ${la.pct.toFixed(1)}%`;
 }
 document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));
 function getStats(){
@@ -133,11 +155,11 @@ function getStats(){
 function explainTrade(){
   let p={pair:document.getElementById('pair').value,strat:document.getElementById('strat').value,entry:+document.getElementById('entry').value,sl:+document.getElementById('sl').value,tp:+document.getElementById('tp').value,bal:+document.getElementById('bal').value,lot:+document.getElementById('lot').value,high:+document.getElementById('high').value,low:+document.getElementById('low').value,price:+document.getElementById('price').value,reason:document.getElementById('reason').value};
   let s=getStats();
-  let risk=Math.abs(p.entry-p.sl)*p.lot*100, pct=p.bal?(risk/p.bal*100).toFixed(1):0;
-  let shotMsg=currentShot?'✅ Screenshot RECEIVED. I can see your chart. I will check if your ENTRY/SL/TP marks match your numbers. If marks are missing, re-upload with marks.':'⚠️ NO SCREENSHOT. I am blind. I trust your numbers only. Upload screenshot to prove resistance is real.';
-  let slOk=(p.sl>p.high?`✅ SL ${p.sl} is ${(p.sl-p.high).toFixed(1)} points ABOVE Last High ${p.high}. Good, beyond zone.`:`⚠️ SL ${p.sl} is BELOW Last High ${p.high}. Wick can hit you. Move SL to ${p.high+5}.`);
-  let lotMsg=pct>2?`❌ Lot TOO BIG. Risk $${risk.toFixed(2)} = ${pct}% of $${p.bal}. Correct lot ${(p.bal*0.02/(Math.abs(p.entry-p.sl)*100)).toFixed(2)}.`:`✅ Lot OK. Risk $${risk.toFixed(2)} = ${pct}%.`;
-  let msg=`<b>EXPLANATION:</b><br><br><b>Screenshot:</b> ${shotMsg}<br><br><b>Your Thinking:</b> ${p.reason||'Resistance, price will reverse.'}<br><br><b>SL Check:</b> ${slOk}<br><br><b>Lot:</b> ${lotMsg}<br><br><b>History:</b> ${s.n} trades, Win ${s.wr}%, Net $${s.net.toFixed(2)}. Best STEP +$52, Worst XAUUSD -$104.<br><br><b>Suggestion:</b> ${pct>2?'Change lot, then take it.':'Take it, 1 trade only, no stacking.'} Argue with me below.`;
+  let la=lotAdvice(p.entry,p.sl,p.lot,p.bal);
+  let sla=slAdvice(p.entry,p.sl,p.high,p.low,p.pair);
+  let shotMsg=currentShot?'✅ Screenshot RECEIVED.':'⚠️ NO SCREENSHOT. I am blind.';
+  let stratMsg=p.strat=='STEP Small Sell'?'✅ STEP SELL is BEST. History STEP +$52.60, 57% win.':p.pair=='XAUUSD'?'⚠️ XAUUSD history -$104.71, 43% win. Only SELL at resistance, 1 trade.':'Check AUTOPSY.';
+  let msg=`<b>EXPLANATION:</b><br><br><b>Screenshot:</b> ${shotMsg}<br><br><b>Your Thinking:</b> ${p.reason||'Resistance, price will reverse.'}<br><br><b>SL Check:</b> ${sla}<br><br><b>Lot / Least Lot:</b> ${la.msg}<br><br><b>Strategy:</b> ${stratMsg}<br><br><b>History:</b> ${s.n} trades, Win ${s.wr}%, Net $${s.net.toFixed(2)}.<br><br><b>Suggestion:</b> ${la.correctLot<0.01?'DON\'T trade XAUUSD now. Trade STEP 0.01 or wait for deposit.':la.pct>2?'Use lot '+la.correctLot.toFixed(2)+' and take it.':'Take it, 1 trade only.'} Argue with me below.`;
   addMsg('ai',msg); showTab('ask');
 }
 function addMsg(who,html){
@@ -146,25 +168,23 @@ function addMsg(who,html){
   box.appendChild(d); box.scrollTop=box.scrollHeight;
 }
 function askArgue(){
-  let q=document.getElementById('askInput').value.trim();
-  if(!q){alert('Type question first'); return;}
+  let q=document.getElementById('askInput').value.trim(); if(!q){alert('Type question first'); return;}
   addMsg('me',q); document.getElementById('askInput').value='';
   let p={pair:document.getElementById('pair').value,strat:document.getElementById('strat').value,entry:+document.getElementById('entry').value,sl:+document.getElementById('sl').value,bal:+document.getElementById('bal').value,lot:+document.getElementById('lot').value,high:+document.getElementById('high').value,price:+document.getElementById('price').value};
   let s=getStats(); let low=q.toLowerCase(); let reply='';
-  if(low.includes('screenshot')||low.includes('chart')||low.includes('resistance')||low.includes('real')){
-    reply=currentShot?`I see your screenshot. Check: Is ENTRY ${p.entry} marked on a real rejection? Did price touch ${p.high} 2 times and reject? If YES, resistance is real. If NO, it's just a round number, not resistance. Your history: On 14 Dec your SELL at 3697 worked because it was real rejection +$18.59. On 10 Dec your SELL at 3803 failed -$14.10 because it was not real rejection. Which one is this screenshot? Tell me how many times price rejected.`:`You ask about screenshot but you uploaded NONE. I cannot see chart. Upload screenshot in AI PARTNER tab first, then ask again.`;
-  } else if(low.includes('disagree')||low.includes('lot')){
-    reply=`You say lot is ok. Math: Entry ${p.entry}, SL ${p.sl}, Lot ${p.lot}, Balance $${p.bal} = Risk $${(Math.abs(p.entry-p.sl)*p.lot*100).toFixed(2)}. On 30 Nov you did same stacking, lost -$42.76. Do you want to repeat?`;
+  if(low.includes('lot')||low.includes('least')||low.includes('0.01')){
+    let la=lotAdvice(p.entry,p.sl,p.lot,p.bal);
+    reply=`Least lot is 0.01, you are right to ask. Math: Even 0.01 risks $${la.minRisk.toFixed(2)} = ${la.minPct.toFixed(1)}% of $${p.bal}. Correct lot by math is ${la.correctLot.toFixed(3)}. Since MT5 cannot do 0.001, you have 2 choices: 1) Don't trade XAUUSD, trade STEP 0.01 where SL is smaller, 2) Deposit to $${Math.ceil(Math.abs(p.entry-p.sl)*100*0.01/0.02)} so 0.01 = 2% risk. Which do you choose?`;
+  } else if(low.includes('screenshot')||low.includes('resistance')){
+    reply=currentShot?`I see screenshot. Did price reject ${p.high} 2 times? If YES, real. If NO, not real.`:`Upload screenshot first.`;
   } else if(low.includes('sl')||low.includes('tight')){
-    reply=`SL ${p.sl}, Last High ${p.high}, Gap ${(p.sl-p.high).toFixed(1)} points. If gap <5, tight. If gap >=5, good. Check your screenshot: Is SL above the wick on chart?`;
-  } else if(low.includes('hold')||low.includes('exit')){
-    reply=`Entry ${p.entry}, Price ${p.price}, Profit ${(p.entry-p.price).toFixed(1)} points. If profit +1R, take 50%, move SL to breakeven.`;
+    reply=`SL ${p.sl}, High ${p.high}, Gap ${(p.sl-p.high).toFixed(1)} points. Need 5+ points. If gap <5, TOO TIGHT.`;
   } else if(low.includes('why')||low.includes('lose')){
-    reply=`You lose to stacking, revenge, lot jump. 9 losses over -$10. Which one did you do here?`;
+    reply=`You lose to stacking, revenge, lot jump. 9 losses over -$10. Which one here?`;
   } else {
-    reply=`I hear you: "${q}". Your trade: ${p.pair} ${p.strat} Entry ${p.entry} SL ${p.sl}. History: ${s.n} trades, Win ${s.wr}%, Net $${s.net.toFixed(2)}. ${currentShot?'I have your screenshot. ':'Upload screenshot so I can see chart.'} Tell me Last High.`;
+    reply=`I hear you: "${q}". Trade: ${p.pair} ${p.strat} Entry ${p.entry} SL ${p.sl}. History: ${s.n} trades, Win ${s.wr}%, Net $${s.net.toFixed(2)}. ${currentShot?'I have screenshot.':'Upload screenshot.'}`;
   }
-  if(learnings.length) reply+=`<br><br><b>Learned From You:</b> ${learnings.slice(-2).join(' | ')}`;
+  if(learnings.length) reply+=`<br><br><b>Learned:</b> ${learnings.slice(-2).join(' | ')}`;
   setTimeout(()=>addMsg('ai',reply),400);
 }
 function learnThinking(){
@@ -175,7 +195,7 @@ function learnThinking(){
 }
 function showLearnings(){
   if(!learnings.length) return;
-  document.getElementById('learnBox').innerHTML='<div class="msg learn"><b>🧠 V7 Memory Of Your Thinking:</b><br>'+learnings.slice(-3).map(l=>'• '+l).join('<br>')+'</div>';
+  document.getElementById('learnBox').innerHTML='<div class="msg learn"><b>🧠 V7 Memory:</b><br>'+learnings.slice(-3).map(l=>'• '+l).join('<br>')+'</div>';
 }
 function saveTrade(withResult){
   let e=+document.getElementById('entry').value,s=+document.getElementById('sl').value,l=+document.getElementById('lot').value,b=+document.getElementById('bal').value;
@@ -184,14 +204,12 @@ function saveTrade(withResult){
   let wrong=withResult?document.getElementById('wrong').value:document.getElementById('reason').value;
   trades.push({pair:document.getElementById('pair').value,strat:document.getElementById('strat').value,entry:e,sl:s,tp:+document.getElementById('tp').value,lot:l,bal:b,res,wrong,riskPct,date:new Date().toLocaleDateString()});
   localStorage.setItem('v7_trades',JSON.stringify(trades));
-  document.getElementById('status').innerHTML='✅ Saved to ONE memory + Screenshot saved.';
+  document.getElementById('status').innerHTML='✅ Saved.';
   render();
 }
 function pasteAll(){
-  let text=document.getElementById('pasteHistory').value.trim();
-  if(!text){alert('Paste MT5 report first'); return;}
-  let added=0;
-  let start=text.indexOf('Positions'); let end=text.indexOf('Orders');
+  let text=document.getElementById('pasteHistory').value.trim(); if(!text){alert('Paste MT5 report first'); return;}
+  let added=0; let start=text.indexOf('Positions'); let end=text.indexOf('Orders');
   if(start!==-1){ if(end!==-1) text=text.substring(start,end); else text=text.substring(start); }
   let lines=text.split('\n');
   lines.forEach(line=>{
@@ -209,7 +227,7 @@ function pasteAll(){
     trades.push({pair:sym, strat:strat, entry:0, sl:0, tp:0, lot:0, bal:100, res:profit, wrong:'From MT5 Report', riskPct:0, date:new Date().toLocaleDateString()}); added++;
   });
   localStorage.setItem('v7_trades',JSON.stringify(trades));
-  document.getElementById('pasteStatus').innerHTML='✅ Added '+added+' REAL trades. Go to AUTOPSY.';
+  document.getElementById('pasteStatus').innerHTML='✅ Added '+added+' REAL trades.';
   render();
 }
 function render(){
@@ -220,10 +238,9 @@ function render(){
   let byStrat={}; trades.forEach(t=>{byStrat[t.strat]=byStrat[t.strat]||{n:0,w:0,pl:0}; byStrat[t.strat].n++; if(t.res>0)byStrat[t.strat].w++; byStrat[t.strat].pl+=t.res;});
   let stratHtml=Object.entries(byStrat).map(([k,v])=>{let wr=(v.w/v.n*100).toFixed(0); return `<p><b>${k}</b> — ${v.n} trades, ${wr}% win, $${v.pl.toFixed(2)}</p>`}).join('');
   document.getElementById('report').innerHTML=`<p><b>Total: ${trades.length} | Wins: ${wins.length} | Net: $${total.toFixed(2)} | Win Rate: ${(wins.length/trades.length*100).toFixed(0)}%</b></p><h4>By Pair</h4>${symHtml}<h4>By Strategy</h4>${stratHtml}`;
-  document.getElementById('autopsyBox').innerHTML=`<p><b>Full Report:</b> ${trades.length} trades, Net $${total.toFixed(2)}, Win ${(wins.length/trades.length*100).toFixed(0)}%</p><p><b>Where You Went Wrong:</b> ${bigLoss.length?`You have ${bigLoss.length} losses over -$10. Stacking / revenge.`:`No big losses.`}</p><h4>Pairs — KEEP vs AVOID</h4>${symHtml}<h4>Strategies</h4>${stratHtml}<p><b>1 Fix:</b> NO STACKING. STEP SELL is best — lock it.</p>`;
+  document.getElementById('autopsyBox').innerHTML=`<p><b>Full Report:</b> ${trades.length} trades, Net $${total.toFixed(2)}, Win ${(wins.length/trades.length*100).toFixed(0)}%</p><p><b>Where You Went Wrong:</b> ${bigLoss.length?`You have ${bigLoss.length} losses over -$10. Stacking / revenge.`:`No big losses.`}</p><h4>Pairs — KEEP vs AVOID</h4>${symHtml}<h4>Strategies</h4>${stratHtml}<p><b>1 Fix:</b> NO STACKING. STEP SELL is best.</p>`;
 }
 function clearAll(){if(confirm('Clear ONE memory?')){localStorage.removeItem('v7_trades'); trades=[]; render();}}
-// Show last shot on load
 if(currentShot){ let img=document.getElementById('shotPreview'); if(img){img.src=currentShot; img.style.display='block';} }
 render(); calc(); showLearnings();
 </script>
