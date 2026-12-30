@@ -1,146 +1,33 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TradeGuide V7 - One Partner</title>
-<style>
-body{font-family:Arial;background:#0a0f1e;color:#fff;margin:0;padding:10px;text-align:center}
-.card{background:#13203a;margin:12px auto;padding:18px;border-radius:16px;text-align:left;max-width:620px}
-input,select,textarea{width:100%;padding:11px;margin:6px 0;border-radius:8px;border:none;box-sizing:border-box}
-button{background:#00e676;padding:14px;border:none;border-radius:20px;font-weight:bold;width:100%;margin-top:8px}
-.btnAI{background:#7c4dff;color:#fff}
-.btn2{background:#ffab00;color:#000}
-.btn3{background:#fff;color:#000}
-.btnRed{background:#ff5252;color:#fff}
-h1 span{color:#00e676} .badge{background:#00e676;color:#000;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
-.red{color:#ff5252} .green{color:#00e676}
-.tab{display:flex;gap:6px;max-width:620px;margin:10px auto} .tab button{padding:10px;font-size:13px}
-</style>
-</head>
-<body>
-<p><span class="badge">LIVE • V7 PARTNER • AI INSIDE • ONE PAGE</span></p>
-<h1>Trade<span>Guide</span> V7</h1>
-<p>Your Trading Partner, Not A Dictator.<br>Protect Capital First. Profit Second.</p>
-
-<div class="tab">
-<button onclick="showTab('trade')">🤝 AI PARTNER</button>
-<button onclick="showTab('history')">📊 HISTORY</button>
-<button onclick="showTab('autopsy')">🔍 AUTOPSY</button>
-</div>
-
-<!-- TAB 1: AI PARTNER -->
-<div id="tab-trade" class="card">
-<h3>🤝 V7 AI Partner — Input + Ask / Argue</h3>
-<p>Suggest, Not Dictate. Teach, Not Robot. Remembers You.</p>
-Pair <input id="pair" value="XAUUSD">
-Strategy <select id="strat"><option>Reversal at Resistance</option><option>STEP Small Sell</option><option>Night EURUSD BUY</option><option>V75 After 8pm</option><option>Other</option></select>
-Entry <input id="entry" type="number" placeholder="3600">
-SL <input id="sl" type="number" placeholder="3617">
-TP <input id="tp" type="number" placeholder="3545">
-Balance $ <input id="bal" type="number" placeholder="100">
-Lot <input id="lot" type="number" step="0.01" placeholder="0.05">
-Last High <input id="high" type="number" placeholder="3612">
-Last Low <input id="low" type="number" placeholder="3550">
-Current Price <input id="price" type="number" placeholder="3567">
-Your Reason - What did YOU see? <textarea id="reason" placeholder="Price rejected 2x at 3602, bearish engulfing on M15..."></textarea>
-<div id="calc" style="background:#0a0f1e;padding:12px;border-radius:10px;margin:8px 0"></div>
-<button class="btnAI" onclick="askAI()">ASK V7 AI PARTNER →</button>
-<button onclick="saveTrade(0)">SAVE TO MEMORY (Before Result)</button>
-<p id="status"></p>
-<p><b>To Argue:</b> After AI answers in Meta AI, reply: "My SL is tight because..." or "Price now is 3567, HOLD or EXIT?" — AI will argue back with numbers.</p>
-</div>
-
-<!-- TAB 2: HISTORY + PASTE -->
-<div id="tab-history" class="card" style="display:none">
-<h3>📊 History Report — Same Memory As AI</h3>
-<p>AI uses this history. One memory for all.</p>
-<h4>📋 PASTE YOUR MT5 HISTORY HERE (All Trades At Once)</h4>
-<p style="font-size:13px;color:#b0bec5">Format, one per line:<br><b>Pair, Strategy, Result $, What went wrong</b><br>Example: XAUUSD, Reversal at Resistance, 165, Lot too big</p>
-<textarea id="pasteHistory" placeholder="Paste like this, one per line:&#10;XAUUSD, Reversal at Resistance, 165, Lot too big&#10;STEP, STEP Small Sell, 1.25, Good trade&#10;EURUSD, Night EURUSD BUY, -45, Traded at night" style="height:120px"></textarea>
-<button onclick="pasteAll()" style="background:#7c4dff;color:#fff">PASTE ALL → ADD TO MEMORY</button>
-<p id="pasteStatus"></p>
-<hr>
-<h4>Or Add One Trade Manually</h4>
-Result $ After Close <input id="res" type="number" placeholder="165 or -85">
-What went wrong? <textarea id="wrong" placeholder="Lot too big, I moved SL, revenge trade..."></textarea>
-<button onclick="saveTrade(1)">SAVE RESULT TO SAME MEMORY</button>
-<div id="report"></div>
-<button class="btnRed" onclick="clearAll()">Clear History</button>
-</div>
-
-<!-- TAB 3: AUTOPSY -->
-<div id="tab-autopsy" class="card" style="display:none">
-<h3>🔍 Autopsy + Strategy Lock — Full Report</h3>
-<p>AI + History together tell you: Where you went wrong, Best strategy, Which to avoid.</p>
-<div id="autopsyBox"></div>
-<button class="btn2" onclick="showTab('trade')">BACK TO AI PARTNER →</button>
-</div>
-
-<div class="card"><h3>Join - $30 / month</h3><p>1 MT5 Account | 1 License Key | V7 AI Partner + History + Autopsy in ONE page</p><p>Pay: M-PESA + Card + USDT + Airtel</p><button onclick="location.href='pay.html'">Join - Pay $30 / KES 3,900</button></div>
-<footer style="color:#888;font-size:13px;padding:20px">TradeGuide © 2026 — V7 Inside | We sell guidance, not profit promise.<br>NEVER share MT5 password on WhatsApp.</footer>
-
-<script>
-let trades=JSON.parse(localStorage.getItem('v7_trades')||'[]');
-function showTab(t){
-  document.getElementById('tab-trade').style.display=t=='trade'?'block':'none';
-  document.getElementById('tab-history').style.display=t=='history'?'block':'none';
-  document.getElementById('tab-autopsy').style.display=t=='autopsy'?'block':'none';
-  if(t!='trade') render();
-}
-function calc(){
-  let e=+document.getElementById('entry').value,s=+document.getElementById('sl').value,tp=+document.getElementById('tp').value,l=+document.getElementById('lot').value,b=+document.getElementById('bal').value;
-  if(!e||!s||!l||!b) return;
-  let risk=Math.abs(e-s)*l*100, pct=(risk/b*100).toFixed(1), rr=Math.abs(tp-e)/Math.abs(e-s);
-  let ok=pct<=2?'✅':'❌ BLOCKED';
-  document.getElementById('calc').innerHTML=`<b>V7 Instant Check:</b> Risk $${risk.toFixed(2)} = ${pct}% of $${b} — ${ok} Max 2% = $${(b*0.02).toFixed(2)} | RR 1:${rr?rr.toFixed(2):'—'} | Correct Lot for 2%: ${(b*0.02/(Math.abs(e-s)*100)).toFixed(2)}`;
-}
-document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));
-function getHistory(){
-  if(!trades.length) return "No history yet. First trade.";
-  let wins=trades.filter(x=>x.res>0).length;
-  let last=trades.slice(-3).map(x=>`${x.pair} ${x.strat} $${x.res} Wrong:${x.wrong||'not written'} Risk ${x.riskPct}%`).join(' | ');
-  return `Total ${trades.length}, Wins ${wins}, Last 3: ${last}`;
-}
-function askAI(){
-  let p={pair:document.getElementById('pair').value,strat:document.getElementById('strat').value,entry:document.getElementById('entry').value,sl:document.getElementById('sl').value,tp:document.getElementById('tp').value,bal:document.getElementById('bal').value,lot:document.getElementById('lot').value,high:document.getElementById('high').value,low:document.getElementById('low').value,price:document.getElementById('price').value,reason:document.getElementById('reason').value};
-  let prompt=`You are V7 Partner. Never dictate. Suggest + Teach + Learn my thinking. Never say PROCEED or I believe you. Always calculate with facts.\n\nMY TRADE: Pair ${p.pair} Strategy ${p.strat} Entry ${p.entry} SL ${p.sl} TP ${p.tp} Balance $${p.bal} Lot ${p.lot} Last High ${p.high} Last Low ${p.low} Current Price ${p.price}\nMY REASON: ${p.reason}\n\nMY HISTORY (same memory): ${getHistory()}\n\nYOUR JOB: 1) Calculate Risk $ and Risk % - if over 2% say BLOCKED and suggest correct lot. 2) Check SL beyond Last High/Low. 3) Check KEEP or AVOID strategy from history. 4) Show where I went wrong with numbers. 5) Suggest HOLD/EXIT/TAKE PARTIAL. 6) Teach 1 lesson. 7) Ask what I think. Decision is mine.`;
-  navigator.clipboard.writeText(prompt).then(()=>{document.getElementById('status').innerHTML='✅ Prompt copied + History included! Opening Meta AI... Press Send.'});
-  setTimeout(()=>{window.open('https://www.meta.ai/','_blank')},800);
-}
-function saveTrade(withResult){
-  let e=+document.getElementById('entry').value,s=+document.getElementById('sl').value,l=+document.getElementById('lot').value,b=+document.getElementById('bal').value;
-  let risk=Math.abs(e-s)*l*100, riskPct=b?(risk/b*100).toFixed(1):0;
-  let res=withResult?+document.getElementById('res').value:0;
-  let wrong=withResult?document.getElementById('wrong').value:document.getElementById('reason').value;
-  trades.push({pair:document.getElementById('pair').value,strat:document.getElementById('strat').value,entry:e,sl:s,tp:+document.getElementById('tp').value,lot:l,bal:b,res,wrong,riskPct,date:new Date().toLocaleDateString()});
-  localStorage.setItem('v7_trades',JSON.stringify(trades));
-  document.getElementById('status').innerHTML='✅ Saved to ONE memory. AI + History + Autopsy will all see it.';
-  render();
-}
 function pasteAll(){
   let text=document.getElementById('pasteHistory').value.trim();
-  if(!text){alert('Paste first'); return;}
-  let lines=text.split('\n'); let added=0;
+  if(!text){alert('Paste MT5 report first'); return;}
+  let trades=JSON.parse(localStorage.getItem('v7_trades')||'[]');
+  let added=0;
+  // MT5 format: 2026.11.30 05:22:50 5232103303 XAGUSD.0 sell 0.01 44.093 ... Profit at end
+  let lines=text.split('\n');
   lines.forEach(line=>{
-    let parts=line.split(',');
-    if(parts.length<3) return;
-    trades.push({pair:parts[0].trim(), strat:parts[1].trim(), entry:0, sl:0, tp:0, lot:0, bal:100, res:parseFloat(parts[2])||0, wrong:parts[3]?parts[3].trim():'', riskPct:0, date:new Date().toLocaleDateString()});
+    // Only lines with Profit number at end and Symbol
+    let m=line.match(/(XAUUSD|XAGUSD|EURUSD|USDJPY|EURJPY|Volatility 75 Index|Step Index|Boom 1000 Index|Jump 75 Index|High Frequency Vol 75 Index).*?\b(sell|buy)\b.*?(-?\d+\.\d+)\s*$/);
+    // Simpler: split by tab / spaces, last column is profit, symbol is 3rd-4th token
+    let parts=line.trim().split(/\s+/);
+    if(parts.length<10) return;
+    let profit=parseFloat(parts[parts.length-1]);
+    if(isNaN(profit)) return;
+    // Find symbol: look for XAUUSD, V75, STEP etc in line
+    let sym='Other';
+    if(line.includes('XAUUSD')) sym='XAUUSD';
+    else if(line.includes('XAGUSD')) sym='XAGUSD';
+    else if(line.includes('Step Index')) sym='STEP';
+    else if(line.includes('Volatility 75')) sym='V75';
+    else if(line.includes('EURUSD')) sym='EURUSD';
+    else if(line.includes('USDJPY')) sym='USDJPY';
+    else return;
+    let type=line.includes(' sell ')||line.includes('\tsell')?'SELL':'BUY';
+    let strat = sym=='STEP'?'STEP Small Sell': sym=='XAUUSD'?(type=='SELL'?'Reversal at Resistance':'XAUUSD Buy'): sym=='V75'?'V75':'Other';
+    trades.push({pair:sym, strat:strat, entry:0, sl:0, tp:0, lot:0, bal:100, res:profit, wrong:'From MT5 Report', riskPct:0, date:new Date().toLocaleDateString()});
     added++;
   });
   localStorage.setItem('v7_trades',JSON.stringify(trades));
-  document.getElementById('pasteStatus').innerHTML='✅ Added '+added+' trades to ONE memory. Go to AUTOPSY tab now for Full Report.';
+  document.getElementById('pasteStatus').innerHTML='✅ Added '+added+' trades from MT5 Report to ONE memory. Go to AUTOPSY now.';
   render();
 }
-function render(){
-  if(!trades.length){document.getElementById('report').innerHTML='<p>No trades yet. Paste 3 trades above.</p>'; document.getElementById('autopsyBox').innerHTML='<p>No trades yet. Paste in HISTORY tab first.</p>'; return;}
-  let wins=trades.filter(t=>t.res>0), total=trades.reduce((a,t)=>a+t.res,0), bigLot=trades.filter(t=>t.riskPct>2);
-  let byStrat={}; trades.forEach(t=>{byStrat[t.strat]=byStrat[t.strat]||{n:0,w:0,pl:0}; byStrat[t.strat].n++; if(t.res>0)byStrat[t.strat].w++; byStrat[t.strat].pl+=t.res;});
-  let stratHtml=Object.entries(byStrat).map(([k,v])=>{let wr=(v.w/v.n*100).toFixed(0); let verdict=wr>=60?'KEEP + MAKE STRONGER':wr>=40?'KEEP - HALF LOT':'AVOID'; return `<p><b>${k}</b> — ${v.n} trades, ${wr}% win, $${v.pl.toFixed(2)} — <b>${verdict}</b></p>`}).join('');
-  document.getElementById('report').innerHTML=`<p>Total: ${trades.length} | Wins: ${wins.length} | Net: $${total.toFixed(2)} | Win Rate: ${(wins.length/trades.length*100).toFixed(0)}%</p>${bigLot.length?`<p class=red>⚠️ LOT MISTAKE: ${bigLot.length} trades over 2% risk.</p>`:`<p class=green>✅ Lot good.</p>`}<h4>Strategies Ranked</h4>${stratHtml}<h4>Last 5 - Your Words</h4>${trades.slice(-5).reverse().map(t=>`<p>${t.date} ${t.pair} ${t.strat} $${t.res} Wrong: ${t.wrong||''} Risk ${t.riskPct}%</p>`).join('')}`;
-  document.getElementById('autopsyBox').innerHTML=`<p><b>Where You Went Wrong:</b> ${bigLot.length?`Lot size — ${bigLot.length} trades over 2%. You were right on direction but lot too big to survive wick.`:`Not lot. Check timing / revenge.`}</p><h4>All Strategies - KEEP vs AVOID</h4>${stratHtml}<p><b>1 Fix For Next Week:</b> ${bigLot.length?'Use 0.01 for $100, max 2% risk.':'No trades after 8pm Kenya.'}</p><p><b>Full Report:</b> Total ${trades.length} trades, Net $${total.toFixed(2)}, Win ${(wins.length/trades.length*100).toFixed(0)}%</p>`;
-}
-function clearAll(){if(confirm('Clear ONE memory?')){localStorage.removeItem('v7_trades'); trades=[]; render();}}
-render(); calc();
-</script>
-</body>
-</html>
