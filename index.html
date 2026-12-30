@@ -1,33 +1,37 @@
 function pasteAll(){
   let text=document.getElementById('pasteHistory').value.trim();
   if(!text){alert('Paste MT5 report first'); return;}
-  let trades=JSON.parse(localStorage.getItem('v7_trades')||'[]');
+  // FIX 1: Use GLOBAL trades, don't create new local one
+  // trades is already defined at top: let trades = JSON.parse(...)
   let added=0;
-  // MT5 format: 2026.11.30 05:22:50 5232103303 XAGUSD.0 sell 0.01 44.093 ... Profit at end
   let lines=text.split('\n');
   lines.forEach(line=>{
-    // Only lines with Profit number at end and Symbol
-    let m=line.match(/(XAUUSD|XAGUSD|EURUSD|USDJPY|EURJPY|Volatility 75 Index|Step Index|Boom 1000 Index|Jump 75 Index|High Frequency Vol 75 Index).*?\b(sell|buy)\b.*?(-?\d+\.\d+)\s*$/);
-    // Simpler: split by tab / spaces, last column is profit, symbol is 3rd-4th token
+    // FIX 2: IGNORE HEADER + ORDERS - Skip these lines completely
+    if(line.includes('Trade History')||line.includes('Name:')||line.includes('Account:')||line.includes('Company:')||line.includes('Date:')||line.includes('Positions')||line.includes('Orders')||line.includes('Open Time')||line.includes('Time')&&line.includes('Position')) return;
+    if(!line.includes('2026.') && !line.includes('2025.')) return;
+    if(line.includes('filled')||line.includes('canceled')||line.includes('rejected')) return;
     let parts=line.trim().split(/\s+/);
     if(parts.length<10) return;
     let profit=parseFloat(parts[parts.length-1]);
     if(isNaN(profit)) return;
-    // Find symbol: look for XAUUSD, V75, STEP etc in line
     let sym='Other';
     if(line.includes('XAUUSD')) sym='XAUUSD';
     else if(line.includes('XAGUSD')) sym='XAGUSD';
     else if(line.includes('Step Index')) sym='STEP';
     else if(line.includes('Volatility 75')) sym='V75';
+    else if(line.includes('High Frequency')) sym='HF V75';
+    else if(line.includes('Boom')) sym='BOOM';
+    else if(line.includes('Jump')) sym='JUMP';
     else if(line.includes('EURUSD')) sym='EURUSD';
     else if(line.includes('USDJPY')) sym='USDJPY';
+    else if(line.includes('EURJPY')) sym='EURJPY';
     else return;
-    let type=line.includes(' sell ')||line.includes('\tsell')?'SELL':'BUY';
-    let strat = sym=='STEP'?'STEP Small Sell': sym=='XAUUSD'?(type=='SELL'?'Reversal at Resistance':'XAUUSD Buy'): sym=='V75'?'V75':'Other';
+    let isSell=line.includes(' sell ');
+    let strat = sym=='STEP'?'STEP Small Sell': sym=='XAUUSD'?(isSell?'Reversal at Resistance':'XAUUSD Buy'): sym=='V75'?'V75':'Other';
     trades.push({pair:sym, strat:strat, entry:0, sl:0, tp:0, lot:0, bal:100, res:profit, wrong:'From MT5 Report', riskPct:0, date:new Date().toLocaleDateString()});
     added++;
   });
   localStorage.setItem('v7_trades',JSON.stringify(trades));
-  document.getElementById('pasteStatus').innerHTML='✅ Added '+added+' trades from MT5 Report to ONE memory. Go to AUTOPSY now.';
+  document.getElementById('pasteStatus').innerHTML='✅ Added '+added+' trades from MT5 Report. Go to AUTOPSY now.';
   render();
 }
